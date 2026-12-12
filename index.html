@@ -114,7 +114,11 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 @keyframes stp{50%{transform:scale(1.07)}}
 .pbar{display:flex;align-items:center;gap:10px;margin:2px 11px;padding:5px 12px 5px 6px;background:#1b1340cc;border:3px solid var(--ink);border-radius:20px;position:relative;z-index:5;transition:box-shadow .25s,background .25s}
 .pbar.turn{box-shadow:0 0 0 3px #ffc82e,0 0 18px #ffc82e99;background:#3b2a8fdd}
-.pbar .nm{flex:1;font-size:20px;text-shadow:var(--ts);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar .nm{flex:1;min-width:0;display:flex;align-items:center;font-size:20px;text-shadow:var(--ts)}
+.nt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.vb{width:1.05em;height:1.05em;flex:none;display:inline-block;vertical-align:-.17em;margin-left:.25em;filter:drop-shadow(0 2px 0 rgba(27,19,64,.55))}
+.profchip b{display:flex;flex:none;font-weight:inherit}
+.plate .vb{margin:0}
 .pbar .cnt{display:flex;align-items:center;gap:6px;font-size:20px;text-shadow:var(--ts)}
 .pbar .dot{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink)}
 .pbar .dot.w{background:radial-gradient(circle at 35% 30%,#fff,#ffd98a)}
@@ -202,7 +206,7 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 .lrow.me{background:#ffc82e55;border-color:#ffc82e;box-shadow:0 0 14px #ffc82e88}
 .lrow .rk{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:#1b1340aa;border:3px solid var(--ink);text-shadow:var(--ts);flex:none}
 .lrow .rk.r1{background:#ffc82e}.lrow .rk.r2{background:#cfd6e6}.lrow .rk.r3{background:#e0894a}
-.lrow .nm{flex:1;font-size:21px;text-shadow:var(--ts);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lrow .nm{flex:1;min-width:0;display:flex;align-items:center;font-size:21px;text-shadow:var(--ts)}
 .lrow .sc{display:flex;align-items:center;gap:4px;font-size:21px;text-shadow:var(--ts)}
 .lrow .sc svg{width:24px;height:24px}
 .lmeta{text-align:center;font-size:14px;opacity:.9;margin:0 0 8px;text-shadow:var(--ts)}
@@ -267,7 +271,7 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 <!-- Лобби -->
 <section class="screen bg-main" id="s-lobby">
   <div class="topbar">
-    <div class="profchip" id="lb-prof"><div class="eav" id="lb-mini" style="width:42px;height:42px;font-size:24px"></div><span id="lb-name"></span></div>
+    <div class="profchip" id="lb-prof"><div class="eav" id="lb-mini" style="width:42px;height:42px;font-size:24px"></div><span id="lb-name"></span><b id="lb-vb"></b></div>
     <div class="chip" id="lb-score"></div>
     <div class="chip" id="lb-coins"></div>
   </div>
@@ -347,6 +351,8 @@ const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const EMO_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+// экранирование любых данных из базы перед вставкой в HTML
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ============================================================================
    ИКОНКИ ИНТЕРФЕЙСА
@@ -362,11 +368,14 @@ const Icons={
   cup:`<svg viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 01-10 0z" fill="#ffd23f" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 5H3c0 4 2 6 4 6M17 5h4c0 4-2 6-4 6" fill="none" stroke="#1b1340" stroke-width="1.8" stroke-linecap="round"/><rect x="10.5" y="14.5" width="3" height="4" fill="#d98e00" stroke="#1b1340" stroke-width="1.5"/><rect x="7" y="18.5" width="10" height="3" rx="1.2" fill="#ff9f1c" stroke="#1b1340" stroke-width="1.5"/></svg>`,
   cal:`<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" stroke="#1b1340" stroke-width="1.8"/><path d="M3 9h18V8a3 3 0 00-3-3H6a3 3 0 00-3 3z" fill="#ff4d5e" stroke="#1b1340" stroke-width="1.8"/><path d="M8 3v4M16 3v4" stroke="#1b1340" stroke-width="2" stroke-linecap="round"/><path d="M12 11l1.2 2.4 2.6.3-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.3z" fill="#ffc82e"/></svg>`,
   bubble:`<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2h-8l-5 4v-4H4a2 2 0 01-2-2V6a2 2 0 012-2z" fill="#fff" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><g fill="#ff5fa2"><circle cx="8" cy="10.5" r="1.6"/><circle cx="12" cy="10.5" r="1.6"/><circle cx="16" cy="10.5" r="1.6"/></g></svg>`,
+  verified:`<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Подтверждённый игрок"><defs><linearGradient id="gVerified" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cb8ff"/><stop offset="1" stop-color="#1688f0"/></linearGradient></defs><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="url(#gVerified)" stroke="#0b5fb3" stroke-width=".8" stroke-linejoin="round"/><path d="M7.6 12.4l3 3 5.9-6.1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   lock:`<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#ffc82e" stroke="#1b1340" stroke-width="1.8"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
   refresh:`<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M20 3v6h-6z" fill="#fff"/></svg>`,
   logout:`<svg viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 00-1 1v14a1 1 0 001 1h5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 12h10M16 7l5 5-5 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 };
 const withNum=(svg,n)=>`${svg}<span>${n}</span>`;
+// ник + синяя галочка, если игрок подтверждён
+const nameHTML=(name,verified)=>`<span class="nt">${esc(name)}</span>${verified===true?Icons.verified:''}`;
 
 /* ============================================================================
    ЭМОДЗИ: проверка и «один смайлик»
@@ -560,7 +569,7 @@ const LocalDB={
 };
 const DEMO_PLAYERS=[['Королева',124,'👑'],['Шашечник',108,'🦊'],['Дамка',97,'🐼'],['Вихрь',85,'🌪️'],['Тигра',76,'🐯'],['Ниндзя',66,'🥷'],['Зевс',58,'⚡'],['Пират',47,'🏴‍☠️'],['Лягух',39,'🐸'],['Единорог',30,'🦄'],['Новичок',18,'🙂'],['Малыш',9,'🐣']];
 const Api={
-  sb:null,online:false,noShowcase:false,
+  sb:null,online:false,
   configured:false,sdkFailed:false,
   loadScript(src){return new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})},
   async init(){
@@ -582,7 +591,7 @@ const Api={
     const safe=nick.trim().toLowerCase().replace(/[^a-z0-9]/g,ch=>'_'+ch.codePointAt(0).toString(36).padStart(4,'0'));
     return safe+'@roundbattles.game';
   },
-  cols(){return this.noShowcase?'id,nickname,emoji,score,coins':'id,nickname,emoji,score,coins,showcase'},
+  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified'},
   err(e){
     const m=String((e&&e.message)||e||'');
     if(/already registered|already been registered|duplicate key|23505/i.test(m))return new Error('Этот ник уже занят');
@@ -592,19 +601,15 @@ const Api={
     if(/password/i.test(m)&&/6/.test(m))return new Error('Пароль — минимум 6 символов');
     return new Error(m||'Что-то пошло не так');
   },
-  async tolerant(fn){
-    let r=await fn();
-    if(r&&r.error&&/showcase/i.test(r.error.message||'')&&!this.noShowcase){this.noShowcase=true;r=await fn()}
-    return r;
-  },
+  async tolerant(fn){return await fn()},
   async loadProfile(uid){
     const r=await this.tolerant(()=>this.sb.from('profiles').select(this.cols()).eq('id',uid).maybeSingle());
     if(r.error)throw this.err(r.error);
     return r.data||null;
   },
   async createProfile(uid,nick,emoji){
-    const mk=()=>{const row={id:uid,nickname:nick,emoji,score:0,coins:100};if(!this.noShowcase)row.showcase={};return row};
-    const r=await this.tolerant(()=>this.sb.from('profiles').insert(mk()).select(this.cols()).single());
+    const row={id:uid,nickname:nick,emoji,score:0,coins:100,showcase:{}};
+    const r=await this.tolerant(()=>this.sb.from('profiles').insert(row).select(this.cols()).single());
     if(r.error)throw this.err(r.error);
     return r.data;
   },
@@ -671,16 +676,15 @@ const Api={
       const d=LocalDB.get();const k=Object.keys(d.users).find(k=>d.users[k].profile.id===uid);
       if(k){Object.assign(d.users[k].profile,patch);LocalDB.set(d)}return;
     }
-    if(this.noShowcase)delete patch.showcase;
     if(!Object.keys(patch).length)return;
-    const r=await this.tolerant(()=>{const p=Object.assign({},patch);if(this.noShowcase)delete p.showcase;return this.sb.from('profiles').update(p).eq('id',uid)});
+    const r=await this.tolerant(()=>this.sb.from('profiles').update(patch).eq('id',uid));
     if(r.error)throw this.err(r.error);
   },
   async leaders(uid,myScore){
     if(!this.online){
       const d=LocalDB.get();
-      let rows=Object.values(d.users).map(u=>({id:u.profile.id,nickname:u.profile.nickname,emoji:u.profile.emoji,score:u.profile.score,showcase:u.profile.showcase||{}}));
-      DEMO_PLAYERS.forEach((x,i)=>rows.push({id:'demo'+i,nickname:x[0],emoji:x[2],score:x[1],showcase:{icons:['crown','cup',null],pins:['cool',null]}}));
+      let rows=Object.values(d.users).map(u=>({id:u.profile.id,nickname:u.profile.nickname,emoji:u.profile.emoji,score:u.profile.score,is_verified:u.profile.is_verified===true,showcase:u.profile.showcase||{}}));
+      DEMO_PLAYERS.forEach((x,i)=>rows.push({id:'demo'+i,nickname:x[0],emoji:x[2],score:x[1],is_verified:i===0,showcase:{icons:['crown','cup',null],pins:['cool',null]}}));
       rows.sort((a,b)=>b.score-a.score||a.nickname.localeCompare(b.nickname));
       const idx=rows.findIndex(x=>x.id===uid);
       return{rows:rows.slice(0,50),myRank:idx>=0?idx+1:null};
@@ -703,22 +707,26 @@ const Store={
   key(){return 'rb.progress.'+this.uid},
   setUser(profile){
     this.uid=profile.id;
-    this.p={nickname:profile.nickname,emoji:profile.emoji||'😎',score:profile.score|0,coins:profile.coins|0};
+    this.p={nickname:profile.nickname,emoji:profile.emoji||'😎',score:profile.score|0,coins:profile.coins|0,verified:profile.is_verified===true};
     let loc=null;try{loc=JSON.parse(localStorage.getItem(this.key()))}catch(e){}
     const sc=profile.showcase||{};
     const d=this.defaults();
     const prog=Object.assign(d,loc||{});
     prog.boosters=Object.assign(this.defaults().boosters,prog.boosters||{});
-    if(!loc&&(sc.icons||sc.pins)){prog.icons=sc.icons||prog.icons;prog.pins=sc.pins||prog.pins}
+    // Витрина: если в базе она уже записана — база главнее (одна и та же на всех устройствах и после перезапуска)
+    const serverSet=Array.isArray(sc.icons)||Array.isArray(sc.pins);
+    if(serverSet){prog.icons=sc.icons||prog.icons;prog.pins=sc.pins||prog.pins}
     prog.icons=[0,1,2].map(i=>(prog.icons||[])[i]&&IconsLibrary.get(prog.icons[i])?prog.icons[i]:null);
     prog.pins=[0,1].map(i=>(prog.pins||[])[i]&&PinsLibrary.get(prog.pins[i])?prog.pins[i]:null);
     this.prog=prog;this.saveLocal();
+    // В базе витрина ещё пустая ({}) — отправляем локальную, чтобы её увидели другие игроки
+    if(!serverSet)Sync.queue({showcase:this.showcase()});
   },
   clear(){Sync.flush();this.uid=null;this.p=null;this.prog=null},
   saveLocal(){try{localStorage.setItem(this.key(),JSON.stringify(this.prog))}catch(e){}},
   showcase(){return{icons:this.prog.icons,pins:this.prog.pins}},
   patch(extra){Sync.queue(Object.assign({emoji:this.p.emoji,score:this.p.score,coins:this.p.coins},extra||{}))},
-  pushShowcase(){this.saveLocal();Sync.queue({showcase:this.showcase()})}
+  pushShowcase(){this.saveLocal();Sync.queue({showcase:this.showcase()});return Sync.flush()}
 };
 const Sync={
   pending:{},timer:null,
@@ -733,6 +741,7 @@ const Sync={
 };
 addEventListener('online',()=>Sync.flush());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Sync.flush()});
+addEventListener('pagehide',()=>{Sync.flush()});
 
 /* ============================================================================
    UI: модалки, тосты, конфетти, фишка-смайлик
@@ -751,9 +760,9 @@ const UI={
     m.el.querySelector('#cf-y').onclick=()=>{m.close();onYes()};m.el.querySelector('#cf-n').onclick=m.close;
   },
   chip(emoji,size,cls=''){
-    return `<div class="chip3d ${cls}" style="width:${size}px;height:${size}px"><svg viewBox="0 0 200 200"><ellipse cx="100" cy="188" rx="66" ry="9" fill="#0004"/><circle cx="100" cy="112" r="78" fill="url(#gSideW)" stroke="#1b1340" stroke-width="6"/><circle cx="100" cy="96" r="78" fill="url(#gFaceW)" stroke="#1b1340" stroke-width="6"/><circle cx="100" cy="96" r="62" fill="none" stroke="#ffb703" stroke-width="7"/><circle cx="100" cy="96" r="52" fill="#fff" fill-opacity=".6"/><path d="M44 72Q62 38 98 32" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/></svg><span class="em" style="font-size:${Math.round(size*0.4)}px">${emoji}</span></div>`;
+    return `<div class="chip3d ${cls}" style="width:${size}px;height:${size}px"><svg viewBox="0 0 200 200"><ellipse cx="100" cy="188" rx="66" ry="9" fill="#0004"/><circle cx="100" cy="112" r="78" fill="url(#gSideW)" stroke="#1b1340" stroke-width="6"/><circle cx="100" cy="96" r="78" fill="url(#gFaceW)" stroke="#1b1340" stroke-width="6"/><circle cx="100" cy="96" r="62" fill="none" stroke="#ffb703" stroke-width="7"/><circle cx="100" cy="96" r="52" fill="#fff" fill-opacity=".6"/><path d="M44 72Q62 38 98 32" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/></svg><span class="em" style="font-size:${Math.round(size*0.4)}px">${esc(emoji)}</span></div>`;
   },
-  eav(emoji,size){return `<div class="eav" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.56)}px">${emoji}</div>`}
+  eav(emoji,size){return `<div class="eav" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.56)}px">${esc(emoji)}</div>`}
 };
 const Confetti={
   run(){
@@ -866,12 +875,12 @@ const AuthUI={
 const Lobby={
   render(){
     const p=Store.p;
-    $('#lb-mini').innerHTML=p.emoji;$('#lb-mini').style.fontSize='24px';
-    $('#lb-name').textContent=p.nickname;
+    $('#lb-mini').textContent=p.emoji;$('#lb-mini').style.fontSize='24px';
+    $('#lb-name').textContent=p.nickname;$('#lb-vb').innerHTML=p.verified?Icons.verified:'';
     $('#lb-score').innerHTML=withNum(Icons.star,p.score);$('#lb-coins').innerHTML=withNum(Icons.coin,p.coins);
     $('#lb-chip').innerHTML=UI.chip(p.emoji,190,'float');
     const ic=Store.prog.icons.filter(Boolean).map(id=>`<span class="ic">${IconsLibrary.get(id).svg}</span>`).join('');
-    $('#lb-plate').innerHTML=`<span>${p.nickname}</span>${ic}`;
+    $('#lb-plate').innerHTML=`<span>${esc(p.nickname)}</span>${p.verified?Icons.verified:''}${ic}`;
     PinUI.bind($('#lb-pinbtn'),$('#lb-pinwrap'),()=>$('#lb-hero'),'center');
   }
 };
@@ -903,7 +912,7 @@ const Game={
     cells.onclick=e=>{const el=e.target.closest('.cell');if(el&&el.classList.contains('d'))this.onCell(+el.dataset.r,+el.dataset.c)};
     this.syncPieces();
     const me=Store.p;
-    $('#g-me').innerHTML=`${UI.eav(me.emoji,42)}<div class="nm">${me.nickname}</div><div class="cnt"><span class="dot w"></span><span id="g-mec">12</span></div>`;
+    $('#g-me').innerHTML=`${UI.eav(me.emoji,42)}<div class="nm">${nameHTML(me.nickname,me.verified)}</div><div class="cnt"><span class="dot w"></span><span id="g-mec">12</span></div>`;
     $('#g-bot').innerHTML=`${UI.eav(s.bot.e,42)}<div class="nm">${s.bot.n}</div><div class="cnt"><span class="dot b"></span><span id="g-botc">12</span></div>`;
     PinUI.bind($('#g-pinbtn'),$('#g-pinwrap'),()=>$('#g-me'),'up');
     this.counts();this.drawBoost();this.paint();
@@ -1076,7 +1085,7 @@ const Game={
    Лидеры: топ-50, кэш 3 минуты, кнопка «Обновить» с кулдауном 15 сек
    ============================================================================ */
 const Leaders={
-  TTL:180000,CD:15000,KEY:'rb.leaders.v1',cache:null,lastManual:0,timer:null,loading:false,
+  TTL:180000,CD:15000,KEY:'rb.leaders.v2',cache:null,lastManual:0,timer:null,loading:false,
   load(){
     if(this.cache)return this.cache;
     try{const c=JSON.parse(localStorage.getItem(this.KEY));if(c&&c.rows)this.cache=c}catch(e){}
@@ -1091,6 +1100,7 @@ const Leaders={
       await Sync.flush();
       const r=await Api.leaders(Store.uid,Store.p.score);
       this.cache={t:Date.now(),uid:Store.uid,rows:r.rows,myRank:r.myRank};
+      const mine=r.rows.find(x=>x.id===Store.uid);if(mine&&Store.p)Store.p.verified=mine.is_verified===true;
       try{localStorage.setItem(this.KEY,JSON.stringify(this.cache))}catch(e){}
       return this.cache;
     }finally{this.loading=false}
@@ -1123,14 +1133,14 @@ const Leaders={
       const me=u.id===Store.uid;if(me)meIn=true;
       const score=me?Store.p.score:u.score;
       const d=document.createElement('div');d.className='lrow'+(me?' me':'');
-      d.innerHTML=`<div class="rk ${i<3?'r'+(i+1):''}">${i+1}</div>${UI.eav(me?Store.p.emoji:u.emoji,40)}<div class="nm">${me?Store.p.nickname:u.nickname}</div><div class="sc">${Icons.star}<span>${score}</span></div>`;
+      d.innerHTML=`<div class="rk ${i<3?'r'+(i+1):''}">${i+1}</div>${UI.eav(me?Store.p.emoji:u.emoji,40)}<div class="nm">${nameHTML(me?Store.p.nickname:u.nickname,me?Store.p.verified:u.is_verified)}</div><div class="sc">${Icons.star}<span>${score}</span></div>`;
       d.onclick=()=>Leaders.openProfile(u,i+1);box.appendChild(d);
     });
     if(!meIn){
       box.insertAdjacentHTML('beforeend','<div class="lsep">• • •</div>');
       const d=document.createElement('div');d.className='lrow me';
-      d.innerHTML=`<div class="rk">${c.myRank||'–'}</div>${UI.eav(Store.p.emoji,40)}<div class="nm">${Store.p.nickname}</div><div class="sc">${Icons.star}<span>${Store.p.score}</span></div>`;
-      d.onclick=()=>Leaders.openProfile({id:Store.uid,nickname:Store.p.nickname,emoji:Store.p.emoji,score:Store.p.score,showcase:Store.showcase()},c.myRank);
+      d.innerHTML=`<div class="rk">${c.myRank||'–'}</div>${UI.eav(Store.p.emoji,40)}<div class="nm">${nameHTML(Store.p.nickname,Store.p.verified)}</div><div class="sc">${Icons.star}<span>${Store.p.score}</span></div>`;
+      d.onclick=()=>Leaders.openProfile({id:Store.uid,nickname:Store.p.nickname,emoji:Store.p.emoji,score:Store.p.score,is_verified:Store.p.verified,showcase:Store.showcase()},c.myRank);
       box.appendChild(d);
     }
     this.drawMeta();
@@ -1140,7 +1150,7 @@ const Leaders={
     const icons=(sc.icons||[]).map(id=>id&&IconsLibrary.get(id)?`<div class="slot f ro">${IconsLibrary.get(id).svg}</div>`:'<div class="slot ro"></div>').join('');
     const pins=(sc.pins||[]).map(id=>id&&PinsLibrary.get(id)?`<div class="slot f ro">${PinsLibrary.get(id).render()}</div>`:'<div class="slot ro"></div>').join('');
     const m=UI.modal(`<div style="display:flex;justify-content:center">${UI.chip(me?Store.p.emoji:u.emoji,150,'float')}</div>
-      <div class="pf-name">${me?Store.p.nickname:u.nickname}</div>
+      <div class="pf-name">${nameHTML(me?Store.p.nickname:u.nickname,me?Store.p.verified:u.is_verified)}</div>
       <div class="stats"><div class="chip">${Icons.cup}<span>${rank?'#'+rank:'–'}</span></div><div class="chip">${Icons.star}<span>${me?Store.p.score:u.score}</span></div></div>
       <div class="sub">Витрина</div><div class="slots">${icons||''}</div><div class="slots">${pins||''}</div>
       <button class="btn green" id="lp-ok" style="margin-top:6px">Закрыть</button>`);
@@ -1175,10 +1185,10 @@ const Shop={
 const Profile={
   render(){
     const p=Store.p,pr=Store.prog;
-    $('#pf-box').innerHTML=`<div class="pf-top">${UI.chip(p.emoji,150,'float')}</div><div class="pf-name">${p.nickname}</div>
+    $('#pf-box').innerHTML=`<div class="pf-top">${UI.chip(p.emoji,150,'float')}</div><div class="pf-name">${nameHTML(p.nickname,p.verified)}</div>
     <div class="stats"><div class="chip">${Icons.star}<span>${p.score}</span></div><div class="chip">${Icons.coin}<span>${p.coins}</span></div></div>
     <div class="card"><div class="sub" style="margin-top:0">Твой смайлик</div>
-      <div class="emorow"><input id="pf-emoji" class="input2 emo" autocomplete="off" value="${p.emoji}"><button class="btn green mini" id="pf-save" style="margin:0">Сохранить</button></div>
+      <div class="emorow"><input id="pf-emoji" class="input2 emo" autocomplete="off" value="${esc(p.emoji)}"><button class="btn green mini" id="pf-save" style="margin:0">Сохранить</button></div>
       <div class="quick" id="pf-quick" style="justify-content:center;margin-top:8px"></div></div>
     <div class="card"><div class="sub" style="margin-top:0">Иконки профиля</div><div class="slots" id="pf-icons"></div><div class="sub" style="margin-top:12px">Пины</div><div class="slots" id="pf-pins"></div></div>
     <div style="text-align:center"><button class="btn red mini" id="pf-out">${Icons.logout}Выйти из аккаунта</button></div>`;
