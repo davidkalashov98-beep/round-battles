@@ -615,13 +615,23 @@ const Api={
     return safe+'@roundbattles.game';
   },
   cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked'},
+  // kind: 'net' — нет связи (можно повторить позже), 'db' — база отклонила запрос (права, колонка, ограничение)
   err(e){
+    const x=this._err(e);
+    x.kind=/failed to fetch|network|load failed|networkerror/i.test(String((e&&e.message)||e||''))?'net':'db';
+    return x;
+  },
+  _err(e){
     const m=String((e&&e.message)||e||'');
     if(/already registered|already been registered|duplicate key|23505/i.test(m))return new Error('Этот ник уже занят');
     if(/invalid login/i.test(m))return new Error('Неверный ник или пароль');
     if(/rate limit|too many/i.test(m))return new Error('Слишком много попыток, подожди минуту');
     if(/failed to fetch|network|load failed/i.test(m))return new Error('Нет связи с сервером');
     if(/password/i.test(m)&&/6/.test(m))return new Error('Пароль — минимум 6 символов');
+    if(/permission denied/i.test(m))return new Error('Нет прав на запись в базу (проверь GRANT UPDATE для колонки в Supabase): '+m);
+    if(/row-level security/i.test(m))return new Error('Политика RLS не разрешает запись: '+m);
+    if(/does not exist|could not find .* column|schema cache/i.test(m))return new Error('В таблице profiles нет нужной колонки: '+m);
+    if(/check constraint|violates check/i.test(m))return new Error('Значение не проходит ограничение в базе: '+m);
     return new Error(m||'Что-то пошло не так');
   },
   async tolerant(fn){return await fn()},
@@ -708,8 +718,10 @@ const Api={
       if(k){Object.assign(d.users[k].profile,patch);LocalDB.set(d)}return;
     }
     if(!Object.keys(patch).length)return;
-    const r=await this.tolerant(()=>this.sb.from('profiles').update(patch).eq('id',uid));
+    const r=await this.tolerant(()=>this.sb.from('profiles').update(patch).eq('id',uid).select('id'));
     if(r.error)throw this.err(r.error);
+    // RLS может молча «обновить 0 строк» без ошибки — считаем это неудачей, а не успехом
+    if(!r.data||!r.data.length){const e=new Error('База не обновила строку профиля (проверь политику UPDATE: auth.uid() = id)');e.kind='db';throw e}
   },
   async leaders(uid,myScore){
     if(!this.online){
@@ -739,6 +751,15 @@ const Store={
   setUser(profile){
     this.uid=profile.id;
     this.p={nickname:profile.nickname,emoji:profile.emoji||'😎',score:profile.score|0,coins:profile.coins|0,verified:profile.is_verified===true,bio:cleanBio(profile.bio)};
+    // Несохранённые описание/смайлик с прошлого раза (не было связи) — применяем и отправляем заново
+    try{
+      const un=JSON.parse(localStorage.getItem('rb.unsynced.'+this.uid)||'null');
+      if(un){
+        if(typeof un.bio==='string')this.p.bio=cleanBio(un.bio);
+        if(typeof un.emoji==='string'&&Emoji.last(un.emoji))this.p.emoji=Emoji.last(un.emoji);
+        Sync.queue({bio:this.p.bio,emoji:this.p.emoji});
+      }
+    }catch(e){}
     let loc=null;try{loc=JSON.parse(localStorage.getItem(this.key()))}catch(e){}
     const sc=profile.showcase||{};
     const d=this.defaults();
@@ -759,15 +780,62 @@ const Store={
   patch(extra){Sync.queue(Object.assign({emoji:this.p.emoji,score:this.p.score,coins:this.p.coins},extra||{}))},
   pushShowcase(){this.saveLocal();Sync.queue({showcase:this.showcase()});return Sync.flush()}
 };
+const FIELD_NAMES={bio:'описание',emoji:'смайлик',score:'оценки',coins:'монеты',showcase:'витрина'};
 const Sync={
-  pending:{},timer:null,
-  queue(patch){Object.assign(this.pending,patch);clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),700)},
+  pending:{},pendingUid:null,timer:null,warned:false,
+  queue(patch){
+    if(this.pendingUid&&this.pendingUid!==Store.uid)this.pending={};   // очередь прошлого игрока не должна уйти новому
+    this.pendingUid=Store.uid;
+    Object.assign(this.pending,patch);this.markUnsynced(patch);
+    clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),700);
+  },
+  // описание и смайлик дополнительно держим в localStorage, пока база не подтвердила запись
+  markUnsynced(patch){
+    try{const key='rb.unsynced.'+Store.uid;const cur=JSON.parse(localStorage.getItem(key)||'{}');let ch=false;
+      ['bio','emoji'].forEach(k=>{if(k in patch){cur[k]=patch[k];ch=true}});
+      if(ch)localStorage.setItem(key,JSON.stringify(cur));}catch(e){}
+  },
+  clearUnsynced(uid,keys){
+    try{const key='rb.unsynced.'+uid;const cur=JSON.parse(localStorage.getItem(key)||'null');if(!cur)return;
+      keys.filter(k=>!(k in this.pending)).forEach(k=>delete cur[k]);
+      Object.keys(cur).length?localStorage.setItem(key,JSON.stringify(cur)):localStorage.removeItem(key);}catch(e){}
+  },
   async flush(){
     clearTimeout(this.timer);
-    if(!Object.keys(this.pending).length||!Store.uid)return true;
+    const uid=Store.uid;
+    if(!uid||!Object.keys(this.pending).length)return true;
+    if(this.pendingUid!==uid){this.pending={};return true}
     const patch=this.pending;this.pending={};
-    try{await Api.update(Store.uid,patch);return true}
-    catch(e){this.pending=Object.assign(patch,this.pending);UI.toast('Нет связи — сохраню позже');return false}
+    try{await Api.update(uid,patch);this.clearUnsynced(uid,Object.keys(patch));return true}
+    catch(e){
+      if(e.kind==='net')return this.retryLater(patch);
+      // ошибка базы: пробуем поля по одному, чтобы одно «плохое» поле не блокировало остальные
+      const bad=[];let again=null;
+      for(const k of Object.keys(patch)){
+        try{await Api.update(uid,{[k]:patch[k]});this.clearUnsynced(uid,[k])}
+        catch(e2){
+          if(e2.kind==='net'){again=again||{};again[k]=patch[k]}
+          else{bad.push({k,msg:e2.message});this.clearUnsynced(uid,[k])}
+        }
+      }
+      if(again)this.retryLater(again);
+      if(bad.length)this.reportBad(bad);
+      return !bad.length&&!again;
+    }
+  },
+  retryLater(patch){
+    this.pending=Object.assign(patch,this.pending);
+    UI.toast('Нет связи — сохраню позже');
+    clearTimeout(this.timer);this.timer=setTimeout(()=>this.flush(),15000);
+    return false;
+  },
+  reportBad(bad){
+    console.error('Supabase: не удалось сохранить',bad);
+    const names=bad.map(b=>FIELD_NAMES[b.k]||b.k).join(', ');
+    if(this.warned){UI.toast('Не сохранено: '+names);return}
+    this.warned=true;
+    const m=UI.modal(`<h2>Не удалось сохранить</h2><p>Не записано в базу: ${esc(names)}</p><p style="font-size:14px;word-break:break-word">${esc(bad[0].msg)}</p><button class="btn green" id="sy-ok">Понятно</button>`);
+    m.el.querySelector('#sy-ok').onclick=m.close;
   }
 };
 addEventListener('online',()=>Sync.flush());
