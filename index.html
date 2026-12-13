@@ -188,6 +188,14 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 .slot.ro{cursor:default;width:62px;height:62px}
 .pf-top{display:flex;flex-direction:column;align-items:center;margin:4px 0 6px}
 .pf-name{text-align:center;font-size:30px;text-shadow:var(--ts);margin:6px 0}
+.bio{max-width:330px;margin:8px auto 0;text-align:center;font-size:15px;line-height:1.25;text-shadow:var(--ts);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;position:relative;z-index:2}
+.bio:empty{display:none}
+.input2.ta{font-size:18px;text-align:left;resize:none;height:84px;line-height:1.25;font-family:inherit}
+.bio-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.bio-row .cnt{font-size:15px;text-shadow:var(--ts);opacity:.85}
+.blocked{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;position:relative;z-index:2}
+.blocked h2{font-size:34px;text-shadow:var(--ts)}
+.blocked p{font-size:21px;line-height:1.25;text-shadow:var(--ts)}
 .stats{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
 .emorow{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}
 .emorow .input2.emo{width:56px;height:56px;font-size:30px}
@@ -280,6 +288,7 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
     <div class="floor"></div>
     <div id="lb-chip"></div>
     <div class="plate" id="lb-plate"></div>
+    <div class="bio" id="lb-bio"></div>
     <div class="pinwrap" id="lb-pinwrap"><button class="pinbtn" id="lb-pinbtn"></button></div>
   </div>
   <div class="nav">
@@ -330,6 +339,16 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
   <div class="ev" id="ev-box"></div>
 </section>
 
+<!-- Блокировка -->
+<section class="screen bg-dark" id="s-blocked">
+  <div class="blocked">
+    <svg viewBox="0 0 120 120" width="150" height="150"><circle cx="60" cy="66" r="50" fill="#8a1226" stroke="#1b1340" stroke-width="6"/><circle cx="60" cy="58" r="50" fill="#ff4d5e" stroke="#1b1340" stroke-width="6"/><circle cx="60" cy="58" r="30" fill="none" stroke="#fff" stroke-width="11"/><path d="M39 79L81 37" stroke="#fff" stroke-width="11" stroke-linecap="round"/></svg>
+    <h2>Доступ закрыт</h2>
+    <p>Ваш аккаунт заблокирован за нарушение правил сообщества</p>
+    <button class="btn red big" id="bl-out">Выйти из аккаунта</button>
+  </div>
+</section>
+
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
 </div>
@@ -353,6 +372,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const EMO_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 // экранирование любых данных из базы перед вставкой в HTML
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// описание профиля: без управляющих символов и переносов, максимум 150 символов
+const BIO_MAX=150;
+const cleanBio=s=>Array.from(String(s==null?'':s).replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim()).slice(0,BIO_MAX).join('');
 
 /* ============================================================================
    ИКОНКИ ИНТЕРФЕЙСА
@@ -452,7 +474,7 @@ const Rules=(()=>{
   }
   function count(b){let w=0,k=0;for(let i=0;i<64;i++){if(b[i]>0)w++;else if(b[i]<0)k++}return{w,b:k}}
 
-  let NOISE=0,deadline=0,nodes=0;const TIMEOUT={};
+  let NOISE=0,QUIESCE=true,deadline=0,nodes=0;const TIMEOUT={};
   function evalW(b){
     let s=0;
     for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const r=i>>3,c=i&7,sd=p>0?1:-1;let v;
@@ -466,7 +488,8 @@ const Rules=(()=>{
     if((++nodes&1023)===0&&Date.now()>deadline)throw TIMEOUT;
     const ms=moves(b,side);
     if(!ms.length)return -9000+ply;
-    if(depth<=0&&!(ms[0].capture&&ply<24))return side*evalW(b);
+    // QUIESCE: на горизонте глубины доигрываем цепочки обязательных взятий (для слабого бота выключено)
+    if(depth<=0&&!(QUIESCE&&ms[0].capture&&ply<24))return side*evalW(b);
     if(ms[0].capture)ms.sort((x,y)=>y.caps.length-x.caps.length);
     let best=-Infinity;
     for(const m of ms){const sc=-neg(apply(b,m),-side,depth-1,-beta,-alpha,ply+1);
@@ -476,7 +499,7 @@ const Rules=(()=>{
   // Лучший ход: итеративное углубление с лимитом по времени
   function best(b,side,opt){
     const root=moves(b,side);if(!root.length)return null;if(root.length===1)return root[0];
-    NOISE=opt.noise||0;deadline=Date.now()+(opt.ms||400);nodes=0;
+    NOISE=opt.noise||0;QUIESCE=opt.quiesce!==false;deadline=Date.now()+(opt.ms||400);nodes=0;
     let bestMv=root[0];
     for(let d=1;d<=(opt.depth||5);d++){
       let alpha=-Infinity,cur=null;
@@ -488,7 +511,7 @@ const Rules=(()=>{
       }catch(e){if(e!==TIMEOUT)throw e;break}
       if(alpha>8000)break;
     }
-    NOISE=0;return bestMv;
+    NOISE=0;QUIESCE=true;return bestMv;
   }
   return{initial,moves,apply,count,best,promoRow};
 })();
@@ -591,7 +614,7 @@ const Api={
     const safe=nick.trim().toLowerCase().replace(/[^a-z0-9]/g,ch=>'_'+ch.codePointAt(0).toString(36).padStart(4,'0'));
     return safe+'@roundbattles.game';
   },
-  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified'},
+  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked'},
   err(e){
     const m=String((e&&e.message)||e||'');
     if(/already registered|already been registered|duplicate key|23505/i.test(m))return new Error('Этот ник уже занят');
@@ -670,6 +693,14 @@ const Api={
     if(!this.online){const d=LocalDB.get();d.session=null;LocalDB.set(d);return}
     try{await this.sb.auth.signOut()}catch(e){}
   },
+  // Свежая проверка блокировки (ошибка сети → не блокируем, чтобы не выкинуть игрока из-за плохой связи)
+  async isBlocked(uid){
+    try{
+      if(!this.online){const d=LocalDB.get();const u=Object.values(d.users).find(u=>u.profile.id===uid);return !!u&&u.profile.is_blocked===true}
+      const r=await Promise.race([this.sb.from('profiles').select('is_blocked').eq('id',uid).maybeSingle(),new Promise(res=>setTimeout(()=>res(null),2500))]);
+      return !!(r&&r.data&&r.data.is_blocked===true);
+    }catch(e){return false}
+  },
   async update(uid,patch){
     patch=Object.assign({},patch);
     if(!this.online){
@@ -683,17 +714,17 @@ const Api={
   async leaders(uid,myScore){
     if(!this.online){
       const d=LocalDB.get();
-      let rows=Object.values(d.users).map(u=>({id:u.profile.id,nickname:u.profile.nickname,emoji:u.profile.emoji,score:u.profile.score,is_verified:u.profile.is_verified===true,showcase:u.profile.showcase||{}}));
-      DEMO_PLAYERS.forEach((x,i)=>rows.push({id:'demo'+i,nickname:x[0],emoji:x[2],score:x[1],is_verified:i===0,showcase:{icons:['crown','cup',null],pins:['cool',null]}}));
+      let rows=Object.values(d.users).filter(u=>u.profile.is_blocked!==true).map(u=>({id:u.profile.id,nickname:u.profile.nickname,emoji:u.profile.emoji,score:u.profile.score,is_verified:u.profile.is_verified===true,bio:u.profile.bio||'',showcase:u.profile.showcase||{}}));
+      DEMO_PLAYERS.forEach((x,i)=>rows.push({id:'demo'+i,nickname:x[0],emoji:x[2],score:x[1],is_verified:i===0,bio:i===0?'Люблю шашки и дамки!':'',showcase:{icons:['crown','cup',null],pins:['cool',null]}}));
       rows.sort((a,b)=>b.score-a.score||a.nickname.localeCompare(b.nickname));
       const idx=rows.findIndex(x=>x.id===uid);
       return{rows:rows.slice(0,50),myRank:idx>=0?idx+1:null};
     }
-    const r=await this.tolerant(()=>this.sb.from('profiles').select(this.cols().replace(',coins','')).order('score',{ascending:false}).order('nickname',{ascending:true}).limit(50));
+    const r=await this.tolerant(()=>this.sb.from('profiles').select(this.cols().replace(',coins','')).not('is_blocked','is',true).order('score',{ascending:false}).order('nickname',{ascending:true}).limit(50));
     if(r.error)throw this.err(r.error);
-    const rows=r.data||[];let myRank=null;const idx=rows.findIndex(x=>x.id===uid);
+    const rows=(r.data||[]).filter(x=>x.is_blocked!==true);let myRank=null;const idx=rows.findIndex(x=>x.id===uid);
     if(idx>=0)myRank=idx+1;
-    else{const c=await this.sb.from('profiles').select('id',{count:'exact',head:true}).gt('score',myScore);if(!c.error&&c.count!=null)myRank=c.count+1}
+    else{const c=await this.sb.from('profiles').select('id',{count:'exact',head:true}).not('is_blocked','is',true).gt('score',myScore);if(!c.error&&c.count!=null)myRank=c.count+1}
     return{rows,myRank};
   }
 };
@@ -707,7 +738,7 @@ const Store={
   key(){return 'rb.progress.'+this.uid},
   setUser(profile){
     this.uid=profile.id;
-    this.p={nickname:profile.nickname,emoji:profile.emoji||'😎',score:profile.score|0,coins:profile.coins|0,verified:profile.is_verified===true};
+    this.p={nickname:profile.nickname,emoji:profile.emoji||'😎',score:profile.score|0,coins:profile.coins|0,verified:profile.is_verified===true,bio:cleanBio(profile.bio)};
     let loc=null;try{loc=JSON.parse(localStorage.getItem(this.key()))}catch(e){}
     const sc=profile.showcase||{};
     const d=this.defaults();
@@ -881,6 +912,7 @@ const Lobby={
     $('#lb-chip').innerHTML=UI.chip(p.emoji,190,'float');
     const ic=Store.prog.icons.filter(Boolean).map(id=>`<span class="ic">${IconsLibrary.get(id).svg}</span>`).join('');
     $('#lb-plate').innerHTML=`<span>${esc(p.nickname)}</span>${p.verified?Icons.verified:''}${ic}`;
+    $('#lb-bio').textContent=p.bio||'';
     PinUI.bind($('#lb-pinbtn'),$('#lb-pinwrap'),()=>$('#lb-hero'),'center');
   }
 };
@@ -888,6 +920,7 @@ const Lobby={
 /* ============================================================================
    Игра: шашки против ИИ
    ============================================================================ */
+const BOT_RANDOM_CHANCE=0.4;   // вероятность полностью случайного хода бота (0.3–0.4 = «совсем новичок»)
 const Game={
   s:null,pm:new Map(),cells:[],
   BOTS:[{e:'🤖',n:'Робо-Боб'},{e:'👾',n:'Пиксель'},{e:'🦊',n:'Лис Ник'},{e:'🐯',n:'Тигра'},{e:'🐼',n:'Панда Пан'},{e:'👹',n:'Огр'},{e:'🐲',n:'Дракоша'},{e:'🧠',n:'Умник'}],
@@ -896,7 +929,8 @@ const Game={
     const crown=king?`<path d="M30 62L33 38l9 10 8-15 8 15 9-10 3 24z" fill="#ffd23f" stroke="#1b1340" stroke-width="3.2" stroke-linejoin="round"/><rect x="30" y="60" width="40" height="7" rx="2.5" fill="#ff9f1c" stroke="#1b1340" stroke-width="3"/>`:'';
     return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="92" rx="36" ry="6" fill="#0003"/><circle cx="50" cy="56" r="40" fill="${sd}" stroke="#1b1340" stroke-width="4"/><circle cx="50" cy="48" r="40" fill="${face}" stroke="#1b1340" stroke-width="4"/><circle cx="50" cy="48" r="29" fill="none" stroke="${rim}" stroke-width="4.5"/><path d="M24 34Q30 20 46 16" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>${crown}</svg>`;
   },
-  start(){
+  async start(){
+    if(Store.uid&&await Api.isBlocked(Store.uid)){Boot.blocked();return}
     const bot=this.BOTS[Math.random()*this.BOTS.length|0];
     this.s={board:Rules.initial(),turn:1,busy:true,over:false,bot,legal:[],sel:null,cands:[],k:0,vpos:null,hint:null,
       history:[],quiet:0,pos:new Map(),lastMove:null,botPinAt:0};
@@ -1022,8 +1056,12 @@ const Game={
   },
   async botTurn(){
     const s=this.s;s.busy=true;
-    await sleep(520);if(s.over||this!==Game||this.s!==s)return;
-    const mv=Rules.best(s.board,-1,{depth:5,ms:380,noise:2});
+    await sleep(550);if(s.over||this!==Game||this.s!==s)return;
+    // Бот совсем новичок: в BOT_RANDOM_CHANCE случаев ходит наугад, иначе смотрит всего на 1 ход вперёд.
+    // s.legal уже учитывает обязательное взятие: если есть бой, случайный ход выберется только среди боёв.
+    const mv=(Math.random()<BOT_RANDOM_CHANCE&&s.legal.length)
+      ?s.legal[Math.random()*s.legal.length|0]
+      :Rules.best(s.board,-1,{depth:1,ms:200,noise:0});
     if(!mv)return;
     await this.playMove(mv,-1);
   },
@@ -1085,7 +1123,7 @@ const Game={
    Лидеры: топ-50, кэш 3 минуты, кнопка «Обновить» с кулдауном 15 сек
    ============================================================================ */
 const Leaders={
-  TTL:180000,CD:15000,KEY:'rb.leaders.v2',cache:null,lastManual:0,timer:null,loading:false,
+  TTL:180000,CD:15000,KEY:'rb.leaders.v3',cache:null,lastManual:0,timer:null,loading:false,
   load(){
     if(this.cache)return this.cache;
     try{const c=JSON.parse(localStorage.getItem(this.KEY));if(c&&c.rows)this.cache=c}catch(e){}
@@ -1129,7 +1167,7 @@ const Leaders={
     const c=this.cache;if(!c)return;
     const box=$('#ld-list');box.innerHTML='';
     let meIn=false;
-    c.rows.forEach((u,i)=>{
+    c.rows.filter(u=>u.is_blocked!==true).forEach((u,i)=>{
       const me=u.id===Store.uid;if(me)meIn=true;
       const score=me?Store.p.score:u.score;
       const d=document.createElement('div');d.className='lrow'+(me?' me':'');
@@ -1140,7 +1178,7 @@ const Leaders={
       box.insertAdjacentHTML('beforeend','<div class="lsep">• • •</div>');
       const d=document.createElement('div');d.className='lrow me';
       d.innerHTML=`<div class="rk">${c.myRank||'–'}</div>${UI.eav(Store.p.emoji,40)}<div class="nm">${nameHTML(Store.p.nickname,Store.p.verified)}</div><div class="sc">${Icons.star}<span>${Store.p.score}</span></div>`;
-      d.onclick=()=>Leaders.openProfile({id:Store.uid,nickname:Store.p.nickname,emoji:Store.p.emoji,score:Store.p.score,is_verified:Store.p.verified,showcase:Store.showcase()},c.myRank);
+      d.onclick=()=>Leaders.openProfile({id:Store.uid,nickname:Store.p.nickname,emoji:Store.p.emoji,score:Store.p.score,is_verified:Store.p.verified,bio:Store.p.bio,showcase:Store.showcase()},c.myRank);
       box.appendChild(d);
     }
     this.drawMeta();
@@ -1151,6 +1189,7 @@ const Leaders={
     const pins=(sc.pins||[]).map(id=>id&&PinsLibrary.get(id)?`<div class="slot f ro">${PinsLibrary.get(id).render()}</div>`:'<div class="slot ro"></div>').join('');
     const m=UI.modal(`<div style="display:flex;justify-content:center">${UI.chip(me?Store.p.emoji:u.emoji,150,'float')}</div>
       <div class="pf-name">${nameHTML(me?Store.p.nickname:u.nickname,me?Store.p.verified:u.is_verified)}</div>
+      <div class="bio" style="margin:0 auto 10px">${esc(cleanBio(me?Store.p.bio:u.bio))}</div>
       <div class="stats"><div class="chip">${Icons.cup}<span>${rank?'#'+rank:'–'}</span></div><div class="chip">${Icons.star}<span>${me?Store.p.score:u.score}</span></div></div>
       <div class="sub">Витрина</div><div class="slots">${icons||''}</div><div class="slots">${pins||''}</div>
       <button class="btn green" id="lp-ok" style="margin-top:6px">Закрыть</button>`);
@@ -1183,13 +1222,19 @@ const Shop={
    Профиль
    ============================================================================ */
 const Profile={
+  draft:null,
+  leave(){this.draft=null},
   render(){
     const p=Store.p,pr=Store.prog;
+    const bioText=this.draft!=null?this.draft:p.bio;
     $('#pf-box').innerHTML=`<div class="pf-top">${UI.chip(p.emoji,150,'float')}</div><div class="pf-name">${nameHTML(p.nickname,p.verified)}</div>
     <div class="stats"><div class="chip">${Icons.star}<span>${p.score}</span></div><div class="chip">${Icons.coin}<span>${p.coins}</span></div></div>
     <div class="card"><div class="sub" style="margin-top:0">Твой смайлик</div>
       <div class="emorow"><input id="pf-emoji" class="input2 emo" autocomplete="off" value="${esc(p.emoji)}"><button class="btn green mini" id="pf-save" style="margin:0">Сохранить</button></div>
       <div class="quick" id="pf-quick" style="justify-content:center;margin-top:8px"></div></div>
+    <div class="card"><div class="sub" style="margin-top:0">О себе</div>
+      <textarea id="pf-bio" class="input2 ta" maxlength="${BIO_MAX}" placeholder="Расскажи о себе (до ${BIO_MAX} символов)">${esc(bioText)}</textarea>
+      <div class="bio-row"><span class="cnt" id="pf-bio-c"></span><button class="btn green mini" id="pf-bio-save" style="margin:0">Сохранить</button></div></div>
     <div class="card"><div class="sub" style="margin-top:0">Иконки профиля</div><div class="slots" id="pf-icons"></div><div class="sub" style="margin-top:12px">Пины</div><div class="slots" id="pf-pins"></div></div>
     <div style="text-align:center"><button class="btn red mini" id="pf-out">${Icons.logout}Выйти из аккаунта</button></div>`;
     const ic=$('#pf-icons'),pn=$('#pf-pins');
@@ -1201,6 +1246,13 @@ const Profile={
     em.addEventListener('input',e=>{if(e.isComposing)return;const g=Emoji.last(em.value);if(g){cur=g;em.value=g}else{em.value=cur;em.classList.remove('shake');void em.offsetWidth;em.classList.add('shake')}});
     em.addEventListener('compositionend',()=>em.dispatchEvent(new Event('input')));
     $('#pf-save').onclick=()=>{if(!cur)return;Store.p.emoji=cur;Store.patch();UI.toast('Смайлик обновлён');this.render()};
+    const ta=$('#pf-bio'),cnt=$('#pf-bio-c');
+    const upd=()=>{cnt.textContent=Array.from(ta.value).length+'/'+BIO_MAX};upd();
+    ta.addEventListener('input',()=>{this.draft=ta.value;upd()});
+    $('#pf-bio-save').onclick=()=>{
+      const v=cleanBio(ta.value);Store.p.bio=v;this.draft=null;
+      Store.patch({bio:v});Sync.flush();ta.value=v;upd();UI.toast('Описание сохранено');
+    };
     $('#pf-out').onclick=()=>UI.confirm('Выйти из аккаунта?',async()=>{await Sync.flush();await Api.signOut();Store.clear();Boot.toAuth()});
   },
   pick(kind,slot){
@@ -1232,7 +1284,16 @@ const EventsManager={
    ============================================================================ */
 const Views={splash:null,auth:AuthUI,lobby:Lobby,game:Game,shop:Shop,leaders:Leaders,profile:Profile,event:EventsManager};
 const Boot={
-  enter(profile){Store.setUser(profile);Nav.show('lobby')},
+  // Блокировка проверяется здесь: сюда попадают и автоматический вход (Api.restore), и обычный вход по паролю
+  enter(profile){
+    if(profile&&profile.is_blocked===true){this.blocked();return}
+    Store.setUser(profile);Nav.show('lobby');
+  },
+  blocked(){
+    clearTimeout(Sync.timer);Sync.pending={};          // заблокированный игрок ничего не отправляет в базу
+    Store.uid=null;Store.p=null;Store.prog=null;
+    Nav.show('blocked');
+  },
   toAuth(){AuthUI.mode='login';$('#au-nick').value='';$('#au-pass').value='';Nav.show('auth')}
 };
 function fit(){
@@ -1254,6 +1315,7 @@ async function init(){
   $('#sh-back').onclick=$('#pf-back').onclick=$('#ev-back').onclick=$('#ld-back').onclick=()=>Nav.show('lobby');
   $('#g-exit').onclick=()=>Game.exit();
   $('#ld-ref').onclick=()=>Leaders.refresh();
+  $('#bl-out').onclick=async()=>{await Api.signOut();Boot.toAuth()};
   AuthUI.bind();
   Nav.show('splash');
   await Api.init();
