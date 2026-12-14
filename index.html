@@ -193,6 +193,57 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 .input2.ta{font-size:18px;text-align:left;resize:none;height:84px;line-height:1.25;font-family:inherit}
 .bio-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
 .bio-row .cnt{font-size:15px;text-shadow:var(--ts);opacity:.85}
+.treewrap{position:absolute;left:12px;top:30%;width:92px;display:flex;flex-direction:column;align-items:center;gap:4px;z-index:5;cursor:pointer;animation:treeb 3.4s ease-in-out infinite}
+@keyframes treeb{50%{transform:translateY(-4px)}}
+.treewrap .chip{font-size:16px;min-width:0;padding:1px 10px 1px 5px}
+.treewrap .chip svg{width:22px;height:22px}
+.tree{width:100%;height:auto;display:block;overflow:visible}
+.tree .tstar{transform-box:fill-box;transform-origin:center;animation:tstar 1.8s ease-in-out infinite}
+@keyframes tstar{50%{transform:scale(1.18) rotate(8deg);filter:drop-shadow(0 0 4px #ffe14d)}}
+.tree .tw{animation:tw 1.5s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.2}50%{opacity:1}}
+.chip.big{font-size:28px;padding:4px 16px 4px 8px}.chip.big svg{width:34px;height:34px}
+.meta{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:2px;font-size:12px;min-width:0}
+.meta.c{justify-content:center;margin:2px 0 6px;font-size:13px}
+.cbadge{display:inline-flex;align-items:center;gap:3px;max-width:140px;background:#1b1340bb;border:2px solid #ffffff44;border-radius:10px;padding:0 7px 0 3px;line-height:17px;text-shadow:0 1px 0 var(--ink)}
+.cbadge svg{width:14px;height:14px;flex:none}
+.lk{display:inline-flex;align-items:center;gap:3px;text-shadow:0 1px 0 var(--ink)}
+.lk svg{width:14px;height:14px}
+.lkrow{text-align:center;font-size:18px;margin-bottom:6px}.lkrow .lk svg{width:20px;height:20px}
+.tbadge{position:relative;display:inline-flex;align-items:center;padding:0 9px;border-radius:11px;border:2px solid var(--ink);line-height:17px;color:#fff;white-space:nowrap;overflow:hidden;text-shadow:1px 0 var(--ink),-1px 0 var(--ink),0 1px 0 var(--ink),0 -1px 0 var(--ink);background:linear-gradient(100deg,var(--c1),var(--c2),var(--c3),var(--c1));background-size:200% 100%;background-repeat:repeat-x;animation:shimmer 3.2s linear infinite}
+.tbadge::after{content:"";position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);animation:sheen 2.6s ease-in-out infinite}
+@keyframes shimmer{from{background-position-x:0}to{background-position-x:200%}}
+@keyframes sheen{0%{left:-40%}60%,100%{left:130%}}
+.t-genius{--c1:#3b8bff;--c2:#a259ff;--c3:#00e5ff}
+.t-winner{--c1:#3ed36b;--c2:#ffd23f;--c3:#00d4a8}
+.t-best{--c1:#ff5fa2;--c2:#ff8a3d;--c3:#ffd23f}
+.t-legend{--c1:#ffc82e;--c2:#ff4d5e;--c3:#a259ff}
+.nmw{flex:1;min-width:0}
+.likebtn{width:38px;height:38px;flex:none;border-radius:50%;border:3px solid var(--ink);background:#ffe3ea;box-shadow:0 3px 0 #b8326f;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.likebtn svg{width:22px;height:22px}
+.likebtn:active{transform:translateY(2px)}
+.likebtn.off{background:#c9c9d6;box-shadow:0 3px 0 #7d7d90;cursor:default;filter:grayscale(1);opacity:.7}
+.seg.sm{margin:0 16px 8px}.seg.sm button{font-size:18px;padding:5px}
+.pbg{position:absolute;inset:0;z-index:0;pointer-events:none;display:none}
+.pbg svg,.mban svg{width:100%;height:100%;display:block}
+.screen.neonbg{background:#12002e}.screen.neonbg .pbg{display:block}
+.neon .nsun{transform-box:fill-box;transform-origin:center;animation:nsun 3s ease-in-out infinite alternate}
+@keyframes nsun{to{transform:scale(1.06);filter:drop-shadow(0 0 10px #ff5fa2)}}
+.mban{margin:-16px -16px -58px;height:112px;overflow:hidden;border-radius:20px 20px 0 0;position:relative}
+.shsec{font-size:22px;margin:6px 2px 8px;text-align:left}
+.shopcard.col{flex-wrap:wrap}
+.tgrid{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.tbuy{font:inherit;color:var(--ink);background:#e9f3ff;border:3px solid var(--ink);border-radius:14px;padding:6px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px}
+.tbuy:active{transform:scale(.96)}.tbuy[disabled]{opacity:.6}.tbuy.on{background:#b9ffcb}
+.tbuy .pr{display:flex;align-items:center;gap:3px}.tbuy .pr svg{width:18px;height:18px}
+.tc{display:flex;align-items:center;gap:14px}.tree-big{width:110px;flex:none}
+.tinfo{flex:1;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.clubrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.st2{font-size:16px;text-shadow:var(--ts)}
+.trow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.trow button{background:none;border:0;cursor:pointer;padding:3px;font:inherit;color:#fff}
+.trow button.on{outline:3px solid #ffc82e;border-radius:14px}
+.evtree{width:150px}
 .blocked{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;position:relative;z-index:2}
 .blocked h2{font-size:34px;text-shadow:var(--ts)}
 .blocked p{font-size:21px;line-height:1.25;text-shadow:var(--ts)}
@@ -249,6 +300,10 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 <radialGradient id="gFaceW" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffd98a"/></radialGradient>
 <linearGradient id="gSideW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a93c"/><stop offset="1" stop-color="#b87b12"/></linearGradient>
 <radialGradient id="gFaceB" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ff8a9a"/><stop offset="1" stop-color="#d81b3d"/></radialGradient>
+<linearGradient id="gNeonBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12002e"/><stop offset=".55" stop-color="#5b0a8f"/><stop offset="1" stop-color="#ff2a8a"/></linearGradient>
+<linearGradient id="gNeonSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe14d"/><stop offset=".5" stop-color="#ff5fa2"/><stop offset="1" stop-color="#a259ff"/></linearGradient>
+<linearGradient id="gNeonLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#ff2ad4"/></linearGradient>
+<filter id="fNeon" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <linearGradient id="gSideB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8102e"/><stop offset="1" stop-color="#6e0a1e"/></linearGradient>
 </defs></svg>
 
@@ -286,6 +341,7 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
   <div style="padding-top:6px;position:relative;z-index:2"><div class="logo sm"><b>ROUND</b><b>BATTLES</b></div></div>
   <div class="hero" id="lb-hero">
     <div class="floor"></div>
+    <div class="treewrap" id="lb-tree"></div>
     <div id="lb-chip"></div>
     <div class="plate" id="lb-plate"></div>
     <div class="bio" id="lb-bio"></div>
@@ -323,12 +379,14 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 <!-- Лидеры -->
 <section class="screen bg-lead" id="s-leaders">
   <div class="hdr"><button class="btn mini dark" id="ld-back" style="margin:0"></button><div class="title t">Лидеры</div><button class="btn mini green" id="ld-ref" style="margin:0;min-width:56px"></button></div>
+  <div class="seg sm" id="ld-tabs"><button data-t="score" class="on">Оценки</button><button data-t="toys">Рейтинг ёлок</button></div>
   <div class="lmeta" id="ld-meta"></div>
   <div class="scroll" id="ld-list"></div>
 </section>
 
 <!-- Профиль -->
 <section class="screen bg-dark" id="s-profile">
+  <div class="pbg" id="pf-bg"></div>
   <div class="hdr"><button class="btn mini dark" id="pf-back" style="margin:0"></button><div class="title t">Профиль</div><div class="sp"></div></div>
   <div class="scroll" id="pf-box"></div>
 </section>
@@ -396,8 +454,49 @@ const Icons={
   logout:`<svg viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 00-1 1v14a1 1 0 001 1h5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 12h10M16 7l5 5-5 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 };
 const withNum=(svg,n)=>`${svg}<span>${n}</span>`;
-// ник + синяя галочка, если игрок подтверждён
-const nameHTML=(name,verified)=>`<span class="nt">${esc(name)}</span>${verified===true?Icons.verified:''}`;
+Object.assign(Icons,{
+  shield:`<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="#3b8bff" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2l8 3v6c0 5-3.4 9-8 11z" fill="#1d4fb8" opacity=".45"/><path d="M12 7l1.6 3.2 3.4.5-2.5 2.4.6 3.4-3.1-1.7-3.1 1.7.6-3.4-2.5-2.4 3.4-.5z" fill="#ffd23f"/></svg>`,
+  heart:`<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z" fill="#ff4d6d" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 8.8c.4-1 1.2-1.6 2.2-1.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".85"/></svg>`,
+  snow:`<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Новогодний пин"><g stroke="#8fe3ff" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/></g><g stroke="#8fe3ff" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M9 4l3 2.6L15 4M9 20l3-2.6L15 20M3 10.5l3.8-.2L7.8 7M21 13.5l-3.8.2-1-3.3M3 13.5l3.8.2 1 3.3M21 10.5l-3.8-.2L16.2 7"/></g><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="#4fb6e6" stroke-width="1.2"/></svg>`,
+  toy:`<svg viewBox="0 0 24 24"><rect x="9.5" y="1.5" width="5" height="4" rx="1" fill="#d98e00" stroke="#1b1340" stroke-width="1.4"/><circle cx="12" cy="14" r="8.5" fill="#ff4d5e" stroke="#1b1340" stroke-width="1.8"/><path d="M6.5 12.5q5.5-3 11 0" stroke="#ffd23f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 9.8q1.2-1.6 3-2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/></svg>`
+});
+// ник + значки: синяя галочка (is_verified) и новогодняя снежинка (has_event_pin)
+const nameHTML=(name,verified,pin)=>`<span class="nt">${esc(name)}</span>${verified===true?Icons.verified:''}${pin===true?Icons.snow:''}`;
+const TITLES={genius:'Умник',winner:'Победитель',best:'Лучший игрок',legend:'Легенда'};
+const NICK_RE=/^[\p{L}\p{N}_\- ]{3,12}$/u;
+const CLUB_RE=/^[\p{L}\p{N}_\- .!]{2,16}$/u;
+const PRICES={rename:50,neon:100,cemoji:30,title:50};
+const emo=u=>(u&&u.custom_emoji)||(u&&u.emoji)||'🙂';        // кастомный смайлик главнее обычного
+const titleHTML=id=>TITLES[id]?`<span class="tbadge t-${id}">${esc(TITLES[id])}</span>`:'';
+const clubHTML=c=>c?`<span class="cbadge">${Icons.shield}<span class="nt">${esc(c)}</span></span>`:'';
+const likesHTML=n=>`<span class="lk">${Icons.heart}<b>${n|0}</b></span>`;
+const metaHTML=(u,cls='')=>`<div class="meta ${cls}">${titleHTML(u.title_id)}${clubHTML(u.club_id)}${likesHTML(u.likes)}</div>`;
+// строка профиля из базы → единый вид (пустые/NULL поля получают значения по умолчанию)
+const normRow=u=>({id:u.id,nickname:u.nickname||'',emoji:u.emoji||'🙂',custom_emoji:u.custom_emoji||'',score:u.score|0,toys:u.toys|0,likes:u.likes|0,
+  liked_by:Array.isArray(u.liked_by)?u.liked_by.map(String):[],club_id:u.club_id||'',title_id:TITLES[u.title_id]?u.title_id:'',
+  banner_id:u.banner_id==='neon'?'neon':'default',is_verified:u.is_verified===true,has_event_pin:u.has_event_pin===true,
+  is_blocked:u.is_blocked===true,bio:u.bio||'',showcase:u.showcase||{}});
+// ёлка: количество игрушек на ветках (до 16 штук)
+const TREE_SPOTS=[[60,40,'#ffc82e'],[44,90,'#ff4d5e'],[66,101,'#3b8bff'],[40,117,'#a259ff'],[70,67,'#ff4d5e'],[84,92,'#ffc82e'],[82,117,'#ff8a3d'],[50,56,'#3b8bff'],[28,127,'#ffc82e'],[58,82,'#a259ff'],[96,126,'#3b8bff'],[52,129,'#ff4d5e'],[74,129,'#ffc82e'],[34,102,'#ff8a3d'],[72,54,'#a259ff'],[62,118,'#3ed36b']];
+const TREE_LIGHTS=[[46,50],[74,48],[38,80],[80,76],[30,110],[90,110],[60,96],[50,124],[72,124]];
+const treeSVG=(n,cls='')=>{
+  const k=Math.max(0,Math.min(TREE_SPOTS.length,n|0));
+  const toys=TREE_SPOTS.slice(0,k).map(([x,y,c])=>`<g><circle cx="${x}" cy="${y}" r="5.4" fill="${c}" stroke="#1b1340" stroke-width="1.6"/><circle cx="${x-1.8}" cy="${y-1.8}" r="1.6" fill="#fff" opacity=".85"/></g>`).join('');
+  const lights=TREE_LIGHTS.map(([x,y],i)=>`<circle class="tw" style="animation-delay:${(i*0.23).toFixed(2)}s" cx="${x}" cy="${y}" r="2" fill="#fff6a8"/>`).join('');
+  return `<svg class="tree ${cls}" viewBox="0 0 120 150" role="img" aria-label="Ёлка, игрушек: ${n|0}"><ellipse cx="60" cy="146" rx="34" ry="4" fill="#0003"/><rect x="50" y="130" width="20" height="14" rx="3" fill="#8a5a2b" stroke="#1b1340" stroke-width="2.4"/><path d="M60 66L112 132H8z" fill="#1f9d55" stroke="#1b1340" stroke-width="3" stroke-linejoin="round"/><path d="M60 38L100 100H20z" fill="#27b862" stroke="#1b1340" stroke-width="3" stroke-linejoin="round"/><path d="M60 14L88 60H32z" fill="#34cf73" stroke="#1b1340" stroke-width="3" stroke-linejoin="round"/><path d="M60 66L112 132H60zM60 38L100 100H60zM60 14L88 60H60z" fill="#000" opacity=".1"/>${lights}${toys}<path class="tstar" d="M60 2l3.4 7.4 8 .9-6 5.4 1.7 7.9L60 19.6l-7.1 4 1.7-7.9-6-5.4 8-.9z" fill="#ffd23f" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+};
+// неоновый фон профиля
+const neonSVG=()=>`<svg class="neon" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="url(#gNeonBg)"/><g fill="#fff" opacity=".85"><circle cx="40" cy="30" r="1.4"/><circle cx="110" cy="62" r="1.1"/><circle cx="330" cy="38" r="1.5"/><circle cx="370" cy="90" r="1.1"/><circle cx="250" cy="22" r="1.2"/><circle cx="70" cy="110" r="1"/></g><g class="nsun"><circle cx="200" cy="148" r="80" fill="url(#gNeonSun)"/><g fill="#5b0a8f"><rect x="110" y="150" width="180" height="4"/><rect x="116" y="164" width="168" height="6"/><rect x="124" y="178" width="152" height="8"/></g></g><path d="M0 196L55 150 100 182 150 132 205 196 255 140 310 186 350 152 400 196z" fill="#1a0540" stroke="#00f0ff" stroke-width="2" filter="url(#fNeon)" stroke-linejoin="round"/><rect y="196" width="400" height="104" fill="#12002e"/><g stroke="url(#gNeonLine)" stroke-width="1.6" filter="url(#fNeon)" fill="none"><path d="M0 197H400"/><path d="M0 207H400M0 220H400M0 237H400M0 260H400M0 292H400" opacity=".9"/><path d="M200 197L-250 300M200 197L-110 300M200 197L10 300M200 197L100 300M200 197L200 300M200 197L300 300M200 197L390 300M200 197L510 300M200 197L650 300"/></g></svg>`;
+// поле ввода одного эмодзи
+function bindEmojiInput(el,init,onChange){
+  let cur=init||'';el.value=cur;
+  el.addEventListener('focus',()=>el.select());
+  const h=()=>{const g=Emoji.last(el.value);if(g){cur=g;el.value=g;onChange&&onChange(g)}else{el.value=cur;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}};
+  el.addEventListener('input',e=>{if(!e.isComposing)h()});
+  el.addEventListener('compositionend',h);
+  return{get:()=>cur,set:v=>{cur=v;el.value=v}};
+}
+
 
 /* ============================================================================
    ЭМОДЗИ: проверка и «один смайлик»
@@ -590,9 +689,10 @@ const LocalDB={
   get(){try{return JSON.parse(localStorage.getItem(this.K))||{users:{},session:null}}catch(e){return{users:{},session:null}}},
   set(d){try{localStorage.setItem(this.K,JSON.stringify(d))}catch(e){}}
 };
+const DEMO_EXTRA={0:{title_id:'legend',club_id:'Шашечники',likes:7,has_event_pin:true},1:{title_id:'best',club_id:'Шашечники',likes:3},2:{title_id:'winner',likes:1},3:{title_id:'genius',club_id:'Вихри'}};
 const DEMO_PLAYERS=[['Королева',124,'👑'],['Шашечник',108,'🦊'],['Дамка',97,'🐼'],['Вихрь',85,'🌪️'],['Тигра',76,'🐯'],['Ниндзя',66,'🥷'],['Зевс',58,'⚡'],['Пират',47,'🏴‍☠️'],['Лягух',39,'🐸'],['Единорог',30,'🦄'],['Новичок',18,'🙂'],['Малыш',9,'🐣']];
 const Api={
-  sb:null,online:false,
+  sb:null,online:false,loginNick:'',
   configured:false,sdkFailed:false,
   loadScript(src){return new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(true);s.onerror=()=>res(false);document.head.appendChild(s)})},
   async init(){
@@ -610,11 +710,16 @@ const Api={
     }else this.sdkFailed=true;   // не уходим молча в локальный режим — аккаунты разъедутся с базой
   },
   needNet(){if(this.configured&&!this.online)throw new Error('Не удалось загрузить Supabase SDK. Проверь интернет и перезапусти игру')},
+  decodeNick(email){
+    const loc=String(email||'').split('@')[0];let out='';
+    for(let i=0;i<loc.length;){if(loc[i]==='_'){const cp=parseInt(loc.slice(i+1,i+5),36);if(!isNaN(cp))out+=String.fromCodePoint(cp);i+=5}else{out+=loc[i];i++}}
+    return out;
+  },
   email(nick){
     const safe=nick.trim().toLowerCase().replace(/[^a-z0-9]/g,ch=>'_'+ch.codePointAt(0).toString(36).padStart(4,'0'));
     return safe+'@roundbattles.game';
   },
-  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked'},
+  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked,club_id,likes,liked_by,banner_id,custom_emoji,title_id,toys,has_event_pin'},
   // kind: 'net' — нет связи (можно повторить позже), 'db' — база отклонила запрос (права, колонка, ограничение)
   err(e){
     const x=this._err(e);
@@ -648,10 +753,11 @@ const Api={
   },
   async restore(){
     if(!this.online){
-      const d=LocalDB.get();const u=d.session&&d.users[d.session];return u?u.profile:null;
+      const d=LocalDB.get();const u=d.session&&d.users[d.session];if(u)this.loginNick=d.session;return u?u.profile:null;
     }
     try{
       const {data}=await this.sb.auth.getSession();const s=data&&data.session;if(!s)return null;
+      this.loginNick=this.decodeNick(s.user.email);
       let p=await this.loadProfile(s.user.id);
       if(!p){const pend=JSON.parse(localStorage.getItem('rb.pending')||'null');
         if(pend)p=await this.createProfile(s.user.id,pend.nick,pend.emoji);}
@@ -665,13 +771,14 @@ const Api={
       const d=LocalDB.get(),key=nick.toLowerCase();
       if(d.users[key])throw new Error('Этот ник уже занят');
       const profile={id:'loc-'+Date.now().toString(36),nickname:nick,emoji,score:0,coins:100,showcase:{}};
-      d.users[key]={pass,profile};d.session=key;LocalDB.set(d);return profile;
+      d.users[key]={pass,profile};d.session=key;LocalDB.set(d);this.loginNick=key;return profile;
     }
     try{
       localStorage.setItem('rb.pending',JSON.stringify({nick,emoji}));
       const email=this.email(nick);
       const r=await this.sb.auth.signUp({email,password:pass});
       if(r.error)throw r.error;
+      this.loginNick=nick.toLowerCase();
       let session=r.data.session;
       if(!session){
         const l=await this.sb.auth.signInWithPassword({email,password:pass});
@@ -689,11 +796,12 @@ const Api={
     if(!this.online){
       const d=LocalDB.get(),u=d.users[nick.toLowerCase()];
       if(!u||u.pass!==pass)throw new Error('Неверный ник или пароль');
-      d.session=nick.toLowerCase();LocalDB.set(d);return u.profile;
+      d.session=nick.toLowerCase();LocalDB.set(d);this.loginNick=nick.toLowerCase();return u.profile;
     }
     try{
       const r=await this.sb.auth.signInWithPassword({email:this.email(nick),password:pass});
       if(r.error)throw r.error;
+      this.loginNick=nick.toLowerCase();
       let p=await this.loadProfile(r.data.user.id);
       if(!p)p=await this.createProfile(r.data.user.id,nick,'😎');
       return p;
@@ -723,20 +831,66 @@ const Api={
     // RLS может молча «обновить 0 строк» без ошибки — считаем это неудачей, а не успехом
     if(!r.data||!r.data.length){const e=new Error('База не обновила строку профиля (проверь политику UPDATE: auth.uid() = id)');e.kind='db';throw e}
   },
-  async leaders(uid,myScore){
+  // Занят ли ник другим игроком (без учёта регистра)
+  async nickTaken(nick){
+    if(!this.online){
+      const d=LocalDB.get(),low=nick.toLowerCase();
+      return Object.values(d.users).some(u=>u.profile.id!==Store.uid&&u.profile.nickname.toLowerCase()===low)||DEMO_PLAYERS.some(x=>x[0].toLowerCase()===low);
+    }
+    const pat=nick.replace(/[\\%_]/g,m=>'\\'+m);
+    const r=await this.sb.from('profiles').select('id').ilike('nickname',pat).neq('id',Store.uid).limit(1);
+    if(r.error)throw this.err(r.error);
+    return !!(r.data&&r.data.length);
+  },
+  // Лайк чужому профилю: одна атомарная SQL-функция like_player (RLS не даёт менять чужие строки напрямую)
+  async like(targetId){
+    const uid=Store.uid;
+    if(!this.online){
+      const d=LocalDB.get();const k=Object.keys(d.users).find(k=>d.users[k].profile.id===targetId);let rec;
+      if(k)rec=d.users[k].profile;else{d.demo=d.demo||{};rec=d.demo[targetId]=d.demo[targetId]||{likes:0,liked_by:[]}}
+      rec.liked_by=rec.liked_by||[];
+      if(rec.liked_by.includes(uid))return 'already';
+      rec.likes=(rec.likes|0)+1;rec.liked_by.push(uid);LocalDB.set(d);return true;
+    }
+    const r=await this.sb.rpc('like_player',{target:targetId});
+    if(!r.error)return true;
+    const m=String(r.error.message||'');
+    if(/already_liked/i.test(m))return 'already';
+    if(/cannot_like_self/i.test(m))throw new Error('Нельзя лайкать себя');
+    if(/could not find the function|schema cache/i.test(m)||r.error.code==='PGRST202'||r.error.code==='42883'){
+      // запасной путь, если функции ещё нет (сработает, только если RLS разрешает менять чужие строки)
+      const t=await this.sb.from('profiles').select('likes,liked_by').eq('id',targetId).maybeSingle();
+      if(t.error)throw this.err(t.error);
+      const by=Array.isArray(t.data&&t.data.liked_by)?t.data.liked_by.map(String):[];
+      if(by.includes(String(uid)))return 'already';
+      const u=await this.sb.from('profiles').update({likes:((t.data&&t.data.likes)|0)+1,liked_by:[...by,uid]}).eq('id',targetId).select('id');
+      if(u.error)throw this.err(u.error);
+      if(!u.data||!u.data.length)throw new Error('Лайки не работают: добавь в Supabase SQL-функцию like_player (файл supabase-setup.sql)');
+      return true;
+    }
+    throw this.err(r.error);
+  },
+  // Поля, которые меняют другие игроки или админ (лайки, галочка, пин, блокировка)
+  async myMeta(uid){
+    if(!this.online){const d=LocalDB.get();const u=Object.values(d.users).find(u=>u.profile.id===uid);return u?u.profile:null}
+    const r=await this.sb.from('profiles').select('likes,is_verified,has_event_pin,is_blocked').eq('id',uid).maybeSingle();
+    return r.error?null:r.data;
+  },
+  async leaders(uid,field,myVal){
     if(!this.online){
       const d=LocalDB.get();
-      let rows=Object.values(d.users).filter(u=>u.profile.is_blocked!==true).map(u=>({id:u.profile.id,nickname:u.profile.nickname,emoji:u.profile.emoji,score:u.profile.score,is_verified:u.profile.is_verified===true,bio:u.profile.bio||'',showcase:u.profile.showcase||{}}));
-      DEMO_PLAYERS.forEach((x,i)=>rows.push({id:'demo'+i,nickname:x[0],emoji:x[2],score:x[1],is_verified:i===0,bio:i===0?'Люблю шашки и дамки!':'',showcase:{icons:['crown','cup',null],pins:['cool',null]}}));
-      rows.sort((a,b)=>b.score-a.score||a.nickname.localeCompare(b.nickname));
+      const rows=Object.values(d.users).filter(u=>u.profile.is_blocked!==true).map(u=>Object.assign({},u.profile));
+      DEMO_PLAYERS.forEach((x,i)=>{const ex=DEMO_EXTRA[i]||{};const dm=(d.demo||{})['demo'+i]||{};
+        rows.push(Object.assign({id:'demo'+i,nickname:x[0],emoji:x[2],score:x[1],toys:Math.max(0,14-i),is_verified:i===0,bio:i===0?'Люблю шашки и дамки!':'',showcase:{icons:['crown','cup',null],pins:['cool',null]}},ex,{likes:(ex.likes|0)+(dm.likes|0),liked_by:dm.liked_by||[]}))});
+      rows.sort((a,b)=>((b[field]|0)-(a[field]|0))||String(a.nickname).localeCompare(String(b.nickname)));
       const idx=rows.findIndex(x=>x.id===uid);
       return{rows:rows.slice(0,50),myRank:idx>=0?idx+1:null};
     }
-    const r=await this.tolerant(()=>this.sb.from('profiles').select(this.cols().replace(',coins','')).not('is_blocked','is',true).order('score',{ascending:false}).order('nickname',{ascending:true}).limit(50));
+    const r=await this.tolerant(()=>this.sb.from('profiles').select(this.cols().replace(',coins','')).not('is_blocked','is',true).order(field,{ascending:false,nullsFirst:false}).order('nickname',{ascending:true}).limit(50));
     if(r.error)throw this.err(r.error);
     const rows=(r.data||[]).filter(x=>x.is_blocked!==true);let myRank=null;const idx=rows.findIndex(x=>x.id===uid);
     if(idx>=0)myRank=idx+1;
-    else{const c=await this.sb.from('profiles').select('id',{count:'exact',head:true}).not('is_blocked','is',true).gt('score',myScore);if(!c.error&&c.count!=null)myRank=c.count+1}
+    else{const c=await this.sb.from('profiles').select('id',{count:'exact',head:true}).not('is_blocked','is',true).gt(field,myVal);if(!c.error&&c.count!=null)myRank=c.count+1}
     return{rows,myRank};
   }
 };
@@ -750,16 +904,15 @@ const Store={
   key(){return 'rb.progress.'+this.uid},
   setUser(profile){
     this.uid=profile.id;
-    this.p={nickname:profile.nickname,emoji:profile.emoji||'😎',score:profile.score|0,coins:profile.coins|0,verified:profile.is_verified===true,bio:cleanBio(profile.bio)};
-    // Несохранённые описание/смайлик с прошлого раза (не было связи) — применяем и отправляем заново
-    try{
-      const un=JSON.parse(localStorage.getItem('rb.unsynced.'+this.uid)||'null');
-      if(un){
-        if(typeof un.bio==='string')this.p.bio=cleanBio(un.bio);
-        if(typeof un.emoji==='string'&&Emoji.last(un.emoji))this.p.emoji=Emoji.last(un.emoji);
-        Sync.queue({bio:this.p.bio,emoji:this.p.emoji});
-      }
-    }catch(e){}
+    this.p={
+      nickname:profile.nickname,emoji:profile.emoji||'😎',score:profile.score|0,coins:profile.coins|0,
+      verified:profile.is_verified===true,bio:cleanBio(profile.bio),
+      custom_emoji:profile.custom_emoji||'',club_id:profile.club_id||'',likes:profile.likes|0,
+      banner_id:profile.banner_id==='neon'?'neon':'default',title_id:TITLES[profile.title_id]?profile.title_id:'',
+      toys:profile.toys|0,has_event_pin:profile.has_event_pin===true
+    };
+    // Несохранённые изменения с прошлого раза (не было связи) — применяем и отправляем заново
+    try{const un=JSON.parse(localStorage.getItem('rb.unsynced.'+this.uid)||'null');if(un)this.applyUnsynced(un)}catch(e){}
     let loc=null;try{loc=JSON.parse(localStorage.getItem(this.key()))}catch(e){}
     const sc=profile.showcase||{};
     const d=this.defaults();
@@ -770,17 +923,51 @@ const Store={
     if(serverSet){prog.icons=sc.icons||prog.icons;prog.pins=sc.pins||prog.pins}
     prog.icons=[0,1,2].map(i=>(prog.icons||[])[i]&&IconsLibrary.get(prog.icons[i])?prog.icons[i]:null);
     prog.pins=[0,1].map(i=>(prog.pins||[])[i]&&PinsLibrary.get(prog.pins[i])?prog.pins[i]:null);
+    // Купленные титулы помним локально; активный титул из базы всегда считается купленным
+    prog.titles=Array.isArray(prog.titles)?prog.titles.filter(id=>TITLES[id]):[];
+    if(this.p.title_id&&!prog.titles.includes(this.p.title_id))prog.titles.push(this.p.title_id);
+    if(this.p.custom_emoji)prog.has_custom=true;
     this.prog=prog;this.saveLocal();
     // В базе витрина ещё пустая ({}) — отправляем локальную, чтобы её увидели другие игроки
     if(!serverSet)Sync.queue({showcase:this.showcase()});
   },
+  applyUnsynced(un){
+    const p=this.p,q={};
+    if(typeof un.bio==='string'){p.bio=cleanBio(un.bio);q.bio=p.bio}
+    if(typeof un.emoji==='string'&&Emoji.last(un.emoji)){p.emoji=Emoji.last(un.emoji);q.emoji=p.emoji}
+    if(typeof un.custom_emoji==='string'){const e=un.custom_emoji?Emoji.last(un.custom_emoji):'';if(e!==null){p.custom_emoji=e;q.custom_emoji=e}}
+    if(typeof un.title_id==='string'&&(un.title_id===''||TITLES[un.title_id])){p.title_id=un.title_id;q.title_id=un.title_id}
+    if(un.banner_id==='neon'||un.banner_id==='default'){p.banner_id=un.banner_id;q.banner_id=un.banner_id}
+    if(typeof un.club_id==='string'){p.club_id=un.club_id.slice(0,16);q.club_id=p.club_id}
+    if(typeof un.nickname==='string'&&NICK_RE.test(un.nickname)){p.nickname=un.nickname;q.nickname=un.nickname}
+    if(Object.keys(q).length)Sync.queue(q);
+  },
+  // строка профиля в том же виде, что приходит из базы (для общих функций отрисовки)
+  row(){
+    const p=this.p;
+    return{id:this.uid,nickname:p.nickname,emoji:p.emoji,custom_emoji:p.custom_emoji,score:p.score,toys:p.toys,likes:p.likes,liked_by:[],club_id:p.club_id,
+      title_id:p.title_id,banner_id:p.banner_id,is_verified:p.verified,has_event_pin:p.has_event_pin,bio:p.bio,showcase:this.showcase()};
+  },
+  // лайки, галочка, пин и блокировка меняются не нами — подтягиваем свежие значения (не чаще раза в 30 с)
+  async refreshMeta(force){
+    if(!this.uid||(!force&&Date.now()-(this.metaAt||0)<30000))return false;
+    this.metaAt=Date.now();
+    try{
+      const uid=this.uid,m=await Api.myMeta(uid);if(!m||this.uid!==uid)return false;
+      if(m.is_blocked===true){Boot.blocked();return false}
+      const old=JSON.stringify([this.p.likes,this.p.verified,this.p.has_event_pin]);
+      this.p.likes=m.likes|0;this.p.verified=m.is_verified===true;this.p.has_event_pin=m.has_event_pin===true;
+      return old!==JSON.stringify([this.p.likes,this.p.verified,this.p.has_event_pin]);
+    }catch(e){return false}
+  },
   clear(){Sync.flush();this.uid=null;this.p=null;this.prog=null},
   saveLocal(){try{localStorage.setItem(this.key(),JSON.stringify(this.prog))}catch(e){}},
   showcase(){return{icons:this.prog.icons,pins:this.prog.pins}},
-  patch(extra){Sync.queue(Object.assign({emoji:this.p.emoji,score:this.p.score,coins:this.p.coins},extra||{}))},
+  patch(extra){Sync.queue(Object.assign({emoji:this.p.emoji,score:this.p.score,coins:this.p.coins,toys:this.p.toys},extra||{}))},
   pushShowcase(){this.saveLocal();Sync.queue({showcase:this.showcase()});return Sync.flush()}
 };
-const FIELD_NAMES={bio:'описание',emoji:'смайлик',score:'оценки',coins:'монеты',showcase:'витрина'};
+const FIELD_NAMES={bio:'описание',emoji:'смайлик',score:'оценки',coins:'монеты',showcase:'витрина',toys:'игрушки',nickname:'ник',club_id:'клуб',banner_id:'фон',custom_emoji:'свой смайлик',title_id:'титул'};
+const UNSYNC_KEYS=['bio','emoji','custom_emoji','title_id','banner_id','club_id','nickname'];
 const Sync={
   pending:{},pendingUid:null,timer:null,warned:false,
   queue(patch){
@@ -792,7 +979,7 @@ const Sync={
   // описание и смайлик дополнительно держим в localStorage, пока база не подтвердила запись
   markUnsynced(patch){
     try{const key='rb.unsynced.'+Store.uid;const cur=JSON.parse(localStorage.getItem(key)||'{}');let ch=false;
-      ['bio','emoji'].forEach(k=>{if(k in patch){cur[k]=patch[k];ch=true}});
+      UNSYNC_KEYS.forEach(k=>{if(k in patch){cur[k]=patch[k];ch=true}});
       if(ch)localStorage.setItem(key,JSON.stringify(cur));}catch(e){}
   },
   clearUnsynced(uid,keys){
@@ -974,12 +1161,13 @@ const AuthUI={
 const Lobby={
   render(){
     const p=Store.p;
-    $('#lb-mini').textContent=p.emoji;$('#lb-mini').style.fontSize='24px';
-    $('#lb-name').textContent=p.nickname;$('#lb-vb').innerHTML=p.verified?Icons.verified:'';
+    $('#lb-mini').textContent=emo(p);$('#lb-mini').style.fontSize='24px';
+    $('#lb-name').textContent=p.nickname;$('#lb-vb').innerHTML=(p.verified?Icons.verified:'')+(p.has_event_pin?Icons.snow:'');
     $('#lb-score').innerHTML=withNum(Icons.star,p.score);$('#lb-coins').innerHTML=withNum(Icons.coin,p.coins);
-    $('#lb-chip').innerHTML=UI.chip(p.emoji,190,'float');
+    $('#lb-chip').innerHTML=UI.chip(emo(p),190,'float');
+    $('#lb-tree').innerHTML=`${treeSVG(p.toys)}<div class="chip">${Icons.toy}<span>${p.toys}</span></div>`;
     const ic=Store.prog.icons.filter(Boolean).map(id=>`<span class="ic">${IconsLibrary.get(id).svg}</span>`).join('');
-    $('#lb-plate').innerHTML=`<span>${esc(p.nickname)}</span>${p.verified?Icons.verified:''}${ic}`;
+    $('#lb-plate').innerHTML=`<span>${esc(p.nickname)}</span>${p.verified?Icons.verified:''}${p.has_event_pin?Icons.snow:''}${ic}`;
     $('#lb-bio').textContent=p.bio||'';
     PinUI.bind($('#lb-pinbtn'),$('#lb-pinwrap'),()=>$('#lb-hero'),'center');
   }
@@ -1014,7 +1202,7 @@ const Game={
     cells.onclick=e=>{const el=e.target.closest('.cell');if(el&&el.classList.contains('d'))this.onCell(+el.dataset.r,+el.dataset.c)};
     this.syncPieces();
     const me=Store.p;
-    $('#g-me').innerHTML=`${UI.eav(me.emoji,42)}<div class="nm">${nameHTML(me.nickname,me.verified)}</div><div class="cnt"><span class="dot w"></span><span id="g-mec">12</span></div>`;
+    $('#g-me').innerHTML=`${UI.eav(emo(me),42)}<div class="nm">${nameHTML(me.nickname,me.verified,me.has_event_pin)}</div><div class="cnt"><span class="dot w"></span><span id="g-mec">12</span></div>`;
     $('#g-bot').innerHTML=`${UI.eav(s.bot.e,42)}<div class="nm">${s.bot.n}</div><div class="cnt"><span class="dot b"></span><span id="g-botc">12</span></div>`;
     PinUI.bind($('#g-pinbtn'),$('#g-pinwrap'),()=>$('#g-me'),'up');
     this.counts();this.drawBoost();this.paint();
@@ -1174,12 +1362,13 @@ const Game={
     const s=this.s;if(s.over)return;s.over=true;s.busy=true;
     const R={win:{score:10,coins:50,title:'Победа!'},draw:{score:3,coins:15,title:'Ничья'},lose:{score:0,coins:0,title:'Поражение'}}[result];
     this.setStatus(R.title);
-    Store.p.score+=R.score;Store.p.coins+=R.coins;Store.patch();
-    Sync.flush().then(()=>{if(result==='win')Leaders.get(true).catch(()=>{})});
+    Store.p.score+=R.score;Store.p.coins+=R.coins;if(result==='win')Store.p.toys++;   // +1 игрушка на ёлку за победу
+    Store.patch();
+    Sync.flush().then(()=>{if(result==='win'){Leaders.get(true,'score').catch(()=>{});Leaders.get(true,'toys').catch(()=>{})}});
     await sleep(result==='lose'?500:700);
     if(result==='win')Confetti.run();
-    const m=UI.modal(`<h2>${R.title}</h2><div class="bounce" style="display:flex;justify-content:center;margin-bottom:6px">${UI.chip(result==='lose'?'😢':result==='draw'?'🤝':Store.p.emoji,130)}</div>
-      <div class="rewrow"><div class="chip pop" style="animation-delay:.2s">${Icons.star}<span>+${R.score}</span></div><div class="chip pop" style="animation-delay:.45s">${Icons.coin}<span>+${R.coins}</span></div></div>
+    const m=UI.modal(`<h2>${R.title}</h2><div class="bounce" style="display:flex;justify-content:center;margin-bottom:6px">${UI.chip(result==='lose'?'😢':result==='draw'?'🤝':emo(Store.p),130)}</div>
+      <div class="rewrow"><div class="chip pop" style="animation-delay:.2s">${Icons.star}<span>+${R.score}</span></div><div class="chip pop" style="animation-delay:.45s">${Icons.coin}<span>+${R.coins}</span></div>${result==='win'?`<div class="chip pop" style="animation-delay:.7s">${Icons.toy}<span>+1</span></div>`:''}</div>
       ${result==='win'?'<p>Отличная партия!</p>':result==='draw'?'<p>Бой был жарким.</p>':'<p>В следующий раз получится!</p>'}
       <button class="btn yellow big" id="rs-again" style="width:100%">Ещё партия</button><button class="btn dark" id="rs-lobby" style="width:100%">В лобби</button>`,{sticky:true});
     m.el.querySelector('#rs-again').onclick=()=>{m.close();this.start()};
@@ -1191,98 +1380,265 @@ const Game={
    Лидеры: топ-50, кэш 3 минуты, кнопка «Обновить» с кулдауном 15 сек
    ============================================================================ */
 const Leaders={
-  TTL:180000,CD:15000,KEY:'rb.leaders.v3',cache:null,lastManual:0,timer:null,loading:false,
-  load(){
-    if(this.cache)return this.cache;
-    try{const c=JSON.parse(localStorage.getItem(this.KEY));if(c&&c.rows)this.cache=c}catch(e){}
-    return this.cache;
+  TTL:180000,CD:15000,KEY:'rb.leaders.v4.',caches:{},tab:'score',lastManual:0,timer:null,loading:{},
+  load(t){
+    if(this.caches[t])return this.caches[t];
+    try{const c=JSON.parse(localStorage.getItem(this.KEY+t));if(c&&c.rows)this.caches[t]=c}catch(e){}
+    return this.caches[t]||null;
   },
-  valid(){const c=this.load();return c&&c.uid===Store.uid&&Date.now()-c.t<this.TTL},
-  async get(force){
-    if(!force&&this.valid())return this.cache;
-    if(this.loading)return this.cache;
-    this.loading=true;
+  valid(t){const c=this.load(t);return !!(c&&c.uid===Store.uid&&Date.now()-c.t<this.TTL)},
+  save(t){try{localStorage.setItem(this.KEY+t,JSON.stringify(this.caches[t]))}catch(e){}},
+  async get(force,t){
+    t=t||this.tab;
+    if(!force&&this.valid(t))return this.caches[t];
+    if(this.loading[t])return this.caches[t];
+    this.loading[t]=true;
     try{
       await Sync.flush();
-      const r=await Api.leaders(Store.uid,Store.p.score);
-      this.cache={t:Date.now(),uid:Store.uid,rows:r.rows,myRank:r.myRank};
-      const mine=r.rows.find(x=>x.id===Store.uid);if(mine&&Store.p)Store.p.verified=mine.is_verified===true;
-      try{localStorage.setItem(this.KEY,JSON.stringify(this.cache))}catch(e){}
-      return this.cache;
-    }finally{this.loading=false}
+      const r=await Api.leaders(Store.uid,t,Store.p[t]|0);
+      const rows=(r.rows||[]).map(normRow);
+      this.caches[t]={t:Date.now(),uid:Store.uid,rows,myRank:r.myRank};
+      const mine=rows.find(x=>x.id===Store.uid);
+      if(mine&&Store.p){Store.p.verified=mine.is_verified;Store.p.likes=mine.likes;Store.p.has_event_pin=mine.has_event_pin}
+      this.save(t);
+      return this.caches[t];
+    }finally{this.loading[t]=false}
   },
   async render(){
+    const t=this.tab;
+    $$('#ld-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
     $('#ld-list').innerHTML='<div class="sub">Загрузка…</div>';
     this.drawMeta();
     clearInterval(this.timer);this.timer=setInterval(()=>this.drawMeta(),1000);
-    const c=this.load();if(c&&c.uid===Store.uid)this.draw();
-    try{await this.get(false);if(Nav.cur==='leaders')this.draw()}
-    catch(e){if(!(c&&c.uid===Store.uid))$('#ld-list').innerHTML=`<div class="sub">${e.message||'Не удалось загрузить'}</div>`}
+    const c=this.load(t);if(c&&c.uid===Store.uid)this.draw();
+    try{await this.get(false,t);if(Nav.cur==='leaders'&&this.tab===t)this.draw()}
+    catch(e){if(this.tab===t&&!(c&&c.uid===Store.uid))$('#ld-list').innerHTML=`<div class="sub">${esc(e.message||'Не удалось загрузить')}</div>`}
   },
   leave(){clearInterval(this.timer)},
   drawMeta(){
     const left=Math.max(0,Math.ceil((this.CD-(Date.now()-this.lastManual))/1000));
-    const b=$('#ld-ref');b.innerHTML=left?`<span>${left}</span>`:Icons.refresh;b.disabled=left>0||this.loading;
-    const c=this.cache;$('#ld-meta').textContent=c&&c.uid===Store.uid?`Топ-50 · обновлено ${Math.round((Date.now()-c.t)/1000)} с назад`:'Топ-50 игроков';
+    const b=$('#ld-ref');b.innerHTML=left?`<span>${left}</span>`:Icons.refresh;b.disabled=left>0||!!this.loading[this.tab];
+    const c=this.caches[this.tab],nm=this.tab==='toys'?'Рейтинг ёлок':'Топ-50';
+    $('#ld-meta').textContent=c&&c.uid===Store.uid?`${nm} · обновлено ${Math.round((Date.now()-c.t)/1000)} с назад`:`${nm} игроков`;
   },
   async refresh(){
     if(Date.now()-this.lastManual<this.CD)return;
     this.lastManual=Date.now();this.drawMeta();
-    try{await this.get(true);this.draw()}catch(e){UI.toast(e.message||'Не удалось обновить')}
+    try{await this.get(true,this.tab);this.draw()}catch(e){UI.toast(e.message||'Не удалось обновить')}
     this.drawMeta();
   },
+  canLike(u){return !!u.id&&u.id!==Store.uid&&!(u.liked_by||[]).includes(String(Store.uid))},
+  likeBtn(u){const on=this.canLike(u);return `<button class="likebtn ${on?'':'off'}" data-like="${esc(u.id)}" aria-label="Лайк" ${on?'':'disabled'}>${Icons.heart}</button>`},
+  rowHTML(u,rank,tab){
+    const me=u.id===Store.uid;
+    const v=me?Object.assign({},u,Store.row(),{liked_by:u.liked_by}):u;
+    const val=tab==='toys'?`${Icons.toy}<span>${v.toys}</span>`:`${Icons.star}<span>${v.score}</span>`;
+    return `<div class="rk ${rank<=3?'r'+rank:''}">${rank||'–'}</div>${UI.eav(emo(v),40)}<div class="nm" style="display:block"><div style="display:flex;align-items:center;gap:2px">${nameHTML(v.nickname,v.is_verified,v.has_event_pin)}</div>${metaHTML(v)}</div><div class="sc">${val}</div>${this.likeBtn(v)}`;
+  },
   draw(){
-    const c=this.cache;if(!c)return;
+    const t=this.tab,c=this.caches[t];if(!c||c.uid!==Store.uid)return;
     const box=$('#ld-list');box.innerHTML='';
+    const bind=(d,u,rank)=>{
+      d.onclick=()=>Leaders.openProfile(u,rank);
+      const b=d.querySelector('.likebtn');if(b)b.onclick=e=>{e.stopPropagation();Leaders.like(u)};
+    };
     let meIn=false;
     c.rows.filter(u=>u.is_blocked!==true).forEach((u,i)=>{
       const me=u.id===Store.uid;if(me)meIn=true;
-      const score=me?Store.p.score:u.score;
       const d=document.createElement('div');d.className='lrow'+(me?' me':'');
-      d.innerHTML=`<div class="rk ${i<3?'r'+(i+1):''}">${i+1}</div>${UI.eav(me?Store.p.emoji:u.emoji,40)}<div class="nm">${nameHTML(me?Store.p.nickname:u.nickname,me?Store.p.verified:u.is_verified)}</div><div class="sc">${Icons.star}<span>${score}</span></div>`;
-      d.onclick=()=>Leaders.openProfile(u,i+1);box.appendChild(d);
+      d.innerHTML=this.rowHTML(u,i+1,t);bind(d,u,i+1);box.appendChild(d);
     });
     if(!meIn){
       box.insertAdjacentHTML('beforeend','<div class="lsep">• • •</div>');
+      const me=Object.assign(Store.row(),{liked_by:[]});
       const d=document.createElement('div');d.className='lrow me';
-      d.innerHTML=`<div class="rk">${c.myRank||'–'}</div>${UI.eav(Store.p.emoji,40)}<div class="nm">${nameHTML(Store.p.nickname,Store.p.verified)}</div><div class="sc">${Icons.star}<span>${Store.p.score}</span></div>`;
-      d.onclick=()=>Leaders.openProfile({id:Store.uid,nickname:Store.p.nickname,emoji:Store.p.emoji,score:Store.p.score,is_verified:Store.p.verified,bio:Store.p.bio,showcase:Store.showcase()},c.myRank);
-      box.appendChild(d);
+      d.innerHTML=this.rowHTML(me,c.myRank,t);bind(d,me,c.myRank);box.appendChild(d);
     }
     this.drawMeta();
   },
+  // Поставить лайк. Сервер сам считает likes и liked_by (RPC like_player), клиент только обновляет вид
+  async like(u,after){
+    if(this.liking||!this.canLike(u))return;
+    this.liking=true;
+    try{
+      const r=await Api.like(u.id);
+      if(r===true||r==='already'){
+        const mark=x=>{if(x.id!==u.id)return;x.liked_by=(x.liked_by||[]).map(String);if(!x.liked_by.includes(String(Store.uid))){x.liked_by.push(String(Store.uid));if(r===true)x.likes=(x.likes|0)+1}};
+        mark(u);
+        Object.keys(this.caches).forEach(t=>{const c=this.caches[t];if(c){c.rows.forEach(mark);this.save(t)}});
+        UI.toast(r===true?'Лайк поставлен!':'Ты уже лайкал этого игрока');
+        if(Nav.cur==='leaders')this.draw();
+        after&&after();
+      }
+    }catch(e){UI.toast(e.message||'Не удалось поставить лайк')}
+    finally{this.liking=false}
+  },
   openProfile(u,rank){
-    const me=u.id===Store.uid;const sc=me?Store.showcase():(u.showcase||{});
-    const icons=(sc.icons||[]).map(id=>id&&IconsLibrary.get(id)?`<div class="slot f ro">${IconsLibrary.get(id).svg}</div>`:'<div class="slot ro"></div>').join('');
-    const pins=(sc.pins||[]).map(id=>id&&PinsLibrary.get(id)?`<div class="slot f ro">${PinsLibrary.get(id).render()}</div>`:'<div class="slot ro"></div>').join('');
-    const m=UI.modal(`<div style="display:flex;justify-content:center">${UI.chip(me?Store.p.emoji:u.emoji,150,'float')}</div>
-      <div class="pf-name">${nameHTML(me?Store.p.nickname:u.nickname,me?Store.p.verified:u.is_verified)}</div>
-      <div class="bio" style="margin:0 auto 10px">${esc(cleanBio(me?Store.p.bio:u.bio))}</div>
-      <div class="stats"><div class="chip">${Icons.cup}<span>${rank?'#'+rank:'–'}</span></div><div class="chip">${Icons.star}<span>${me?Store.p.score:u.score}</span></div></div>
+    const me=u.id===Store.uid;
+    const body=()=>{
+      const v=me?Object.assign({},u,Store.row(),{liked_by:[]}):u;
+      const sc=v.showcase||{};
+      const icons=(sc.icons||[]).map(id=>id&&IconsLibrary.get(id)?`<div class="slot f ro">${IconsLibrary.get(id).svg}</div>`:'<div class="slot ro"></div>').join('');
+      const pins=(sc.pins||[]).map(id=>id&&PinsLibrary.get(id)?`<div class="slot f ro">${PinsLibrary.get(id).render()}</div>`:'<div class="slot ro"></div>').join('');
+      const can=this.canLike(v);
+      return `${v.banner_id==='neon'?`<div class="mban">${neonSVG()}</div>`:''}<div style="display:flex;justify-content:center;position:relative">${UI.chip(emo(v),150,'float')}</div>
+      <div class="pf-name">${nameHTML(v.nickname,v.is_verified,v.has_event_pin)}</div>
+      ${metaHTML(v,'c')}
+      <div class="bio" style="margin:0 auto 10px">${esc(cleanBio(v.bio))}</div>
+      <div class="stats"><div class="chip">${Icons.cup}<span>${rank?'#'+rank:'–'}</span></div><div class="chip">${Icons.star}<span>${v.score}</span></div><div class="chip">${Icons.toy}<span>${v.toys}</span></div></div>
+      ${me?'':`<button class="btn pink" id="lp-like" ${can?'':'disabled'}>${Icons.heart}${can?'Лайк':'Уже лайкнул'}</button>`}
       <div class="sub">Витрина</div><div class="slots">${icons||''}</div><div class="slots">${pins||''}</div>
-      <button class="btn green" id="lp-ok" style="margin-top:6px">Закрыть</button>`);
-    m.el.querySelector('#lp-ok').onclick=m.close;
+      <button class="btn green" id="lp-ok" style="margin-top:6px">Закрыть</button>`;
+    };
+    const m=UI.modal(body());
+    const bind=()=>{
+      m.el.querySelector('#lp-ok').onclick=m.close;
+      const lb=m.el.querySelector('#lp-like');
+      if(lb)lb.onclick=()=>Leaders.like(u,()=>{m.el.innerHTML=body();bind()});
+    };
+    bind();
   }
 };
 
 /* ============================================================================
-   Магазин
+   Магазин: бустеры + косметика (ник, неон, смайлик, титулы)
    ============================================================================ */
 const Shop={
+  busy:false,
   render(){
     const d=Store.p,b=Store.prog.boosters;$('#sh-coins').innerHTML=withNum(Icons.coin,d.coins);
-    const list=$('#sh-list');list.innerHTML=`<div class="sub">Победа: +50 монет, ничья: +15</div>`;
+    const list=$('#sh-list');list.innerHTML=`<div class="sub">Победа: +50 монет, ничья: +15</div><div class="shsec t">Бустеры</div>`;
     ShopItems.forEach(it=>{
       const c=document.createElement('div');c.className='shopcard';c.id='shop-'+it.id;
       c.innerHTML=`<div class="si">${it.icon}</div><div class="sd"><div class="sn">${it.name}</div><div class="st">${it.desc}</div><div class="sc">В наличии: ${b[it.id]||0}</div></div>`;
       const btn=document.createElement('button');btn.className='btn yellow';btn.innerHTML=`${Icons.coin}${it.price}`;btn.disabled=d.coins<it.price;btn.onclick=()=>this.buy(it);c.appendChild(btn);list.appendChild(c);
     });
-    list.insertAdjacentHTML('beforeend',`<div class="shopcard lock"><div style="width:36px;height:36px">${Icons.lock}</div>&nbsp;Скоро: пины и иконки</div>`);
+    list.insertAdjacentHTML('beforeend','<div class="shsec t">Оформление</div>');
+    const card=(id,icon,name,desc,price,status,fn,label)=>{
+      const c=document.createElement('div');c.className='shopcard';c.id='shop-'+id;
+      c.innerHTML=`<div class="si">${icon}</div><div class="sd"><div class="sn">${name}</div><div class="st">${desc}</div>${status?`<div class="sc">${status}</div>`:''}</div>`;
+      const btn=document.createElement('button');btn.className='btn yellow';
+      btn.innerHTML=label||`${Icons.coin}${price}`;btn.disabled=!label&&d.coins<price;btn.onclick=fn;c.appendChild(btn);list.appendChild(c);return c;
+    };
+    const ico=s=>s;
+    card('rename',ico(Icons.person),'Смена ника','Новый ник 3–12 символов',PRICES.rename,'Сейчас: '+esc(d.nickname),()=>this.rename());
+    const neonOwned=d.banner_id==='neon';
+    card('neon',`<svg viewBox="0 0 40 40"><rect width="40" height="40" rx="6" fill="url(#gNeonBg)"/><circle cx="20" cy="22" r="9" fill="url(#gNeonSun)"/><path d="M0 30L10 22 18 28 26 18 40 30z" fill="#1a0540" stroke="#00f0ff" stroke-width="1"/></svg>`,'Неоновый фон','Яркий фон твоего профиля',PRICES.neon,neonOwned?'Куплено ✓':'',()=>this.neon(),neonOwned?(d.banner_id==='neon'?'Вкл':''):'');
+    const ce=Store.prog.has_custom||!!d.custom_emoji;
+    card('cemoji',`<div style="font-size:38px;line-height:44px;text-align:center">${esc(d.custom_emoji||'🤩')}</div>`,'Свой смайлик','Любой эмодзи вместо обычного',PRICES.cemoji,d.custom_emoji?'Куплено: меняй бесплатно':'',()=>this.customEmoji(),ce?'Сменить':'');
+    // Титулы
+    const tc=document.createElement('div');tc.className='shopcard col';tc.id='shop-titles';
+    tc.innerHTML=`<div class="si"><svg viewBox="0 0 40 40"><path d="M6 30l-2-18 9 7 7-12 7 12 9-7-2 18z" fill="#ffc82e" stroke="#1b1340" stroke-width="2.4" stroke-linejoin="round"/></svg></div><div class="sd"><div class="sn">Титулы</div><div class="st">Блестящая плашка под ником · ${PRICES.title} монет за каждый</div></div><div class="tgrid" id="tg"></div>`;
+    list.appendChild(tc);
+    const tg=tc.querySelector('#tg');
+    Object.keys(TITLES).forEach(id=>{
+      const owned=Store.prog.titles.includes(id),on=d.title_id===id;
+      const b2=document.createElement('button');b2.className='tbuy'+(on?' on':'');b2.dataset.t=id;
+      b2.innerHTML=`${titleHTML(id)}<span class="pr">${on?'Надет':owned?'Надеть':Icons.coin+PRICES.title}</span>`;
+      b2.disabled=!owned&&d.coins<PRICES.title;
+      b2.onclick=()=>this.title(id);tg.appendChild(b2);
+    });
   },
   buy(it){
     const d=Store.p;if(d.coins<it.price){UI.toast('Не хватает монет');return}
     d.coins-=it.price;Store.prog.boosters[it.id]=(Store.prog.boosters[it.id]||0)+1;Store.saveLocal();Store.patch();this.render();
     $('#shop-'+it.id).classList.add('flash');UI.toast('Куплено: '+it.name);
+  },
+  // Атомарная покупка: сначала досылаем накопленное, потом пишем монеты и покупку одним запросом.
+  // Локальное состояние меняется только после успеха — при ошибке монеты не теряются.
+  async tx(price,changes,msg){
+    const p=Store.p;if(this.busy)return false;
+    if(p.coins<price){UI.toast('Не хватает монет');return false}
+    this.busy=true;
+    try{
+      await Sync.flush();
+      if(Sync.pending&&Object.keys(Sync.pending).length)throw Object.assign(new Error('Нет связи — покупка не прошла'),{kind:'net'});
+      const patch=Object.assign({coins:p.coins-price},changes);
+      await Api.update(Store.uid,patch);
+      Object.assign(p,patch);
+      if('title_id' in changes&&changes.title_id&&!Store.prog.titles.includes(changes.title_id))Store.prog.titles.push(changes.title_id);
+      Store.saveLocal();
+      if(msg)UI.toast(msg);
+      return true;
+    }catch(e){
+      const m=String(e&&e.message||'');
+      UI.toast(/duplicate|unique|23505/i.test(m)?'Этот ник уже занят':e.kind==='net'?'Нет связи — покупка не прошла':'Не удалось купить: '+m.slice(0,80));
+      return false;
+    }finally{this.busy=false;if(Nav.cur==='shop')this.render()}
+  },
+  rename(){
+    const p=Store.p;if(p.coins<PRICES.rename){UI.toast('Не хватает монет');return}
+    const m=UI.modal(`<h2>Новый ник</h2><p>Цена: ${PRICES.rename} монет. Вход в игру останется по старому нику${Api.loginNick?' «'+esc(Api.loginNick)+'»':''}.</p>
+      <input id="rn-in" class="input2" maxlength="12" autocomplete="off" placeholder="3–12 символов" value="${esc(p.nickname)}"><div class="sub" id="rn-err" style="min-height:22px;color:#ffb3bd"></div>
+      <div style="display:flex;gap:10px;justify-content:center"><button class="btn yellow" id="rn-ok">${Icons.coin}${PRICES.rename}</button><button class="btn dark" id="rn-no">Отмена</button></div>`,{sticky:true});
+    const inp=m.el.querySelector('#rn-in'),err=m.el.querySelector('#rn-err'),ok=m.el.querySelector('#rn-ok');
+    m.el.querySelector('#rn-no').onclick=m.close;
+    ok.onclick=async()=>{
+      const v=inp.value.trim().replace(/\s+/g,' ');
+      if(!NICK_RE.test(v)){err.textContent='3–12 символов: буквы, цифры, _ - и пробел';return}
+      if(v===p.nickname){err.textContent='Это твой текущий ник';return}
+      ok.disabled=true;err.textContent='Проверяю…';
+      try{
+        if(v.toLowerCase()!==p.nickname.toLowerCase()&&await Api.nickTaken(v)){err.textContent='Этот ник уже занят';ok.disabled=false;return}
+      }catch(e){err.textContent=e.kind==='net'?'Нет связи':'Не удалось проверить ник';ok.disabled=false;return}
+      const done=await this.tx(PRICES.rename,{nickname:v},'Ник изменён');
+      if(done){m.close();Lobby.render&&Nav.cur==='lobby'&&Lobby.render()}else ok.disabled=false;
+    };
+    setTimeout(()=>{inp.focus();inp.select()},50);
+  },
+  async neon(){
+    if(Store.p.banner_id==='neon'){UI.toast('Неоновый фон уже куплен');return}
+    if(Store.p.coins<PRICES.neon){UI.toast('Не хватает монет');return}
+    if(await this.tx(PRICES.neon,{banner_id:'neon'},'Неоновый фон куплен!')){const c=$('#shop-neon');c&&c.classList.add('flash')}
+  },
+  customEmoji(){
+    const p=Store.p,owned=Store.prog.has_custom||!!p.custom_emoji;
+    if(!owned&&p.coins<PRICES.cemoji){UI.toast('Не хватает монет');return}
+    const m=UI.modal(`<h2>Свой смайлик</h2><p>${owned?'Меняй бесплатно':'Цена: '+PRICES.cemoji+' монет'}. Выбери любой эмодзи с клавиатуры.</p>
+      <div style="display:flex;justify-content:center"><input id="ce-in" class="input2 emo" autocomplete="off"></div><div class="quick" id="ce-q" style="justify-content:center;margin:10px 0"></div>
+      <div class="sub" id="ce-err" style="min-height:22px;color:#ffb3bd"></div>
+      <div style="display:flex;gap:10px;justify-content:center"><button class="btn yellow" id="ce-ok">${owned?'Сохранить':Icons.coin+PRICES.cemoji}</button>${p.custom_emoji?'<button class="btn red" id="ce-off">Убрать</button>':''}<button class="btn dark" id="ce-no">Отмена</button></div>`,{sticky:true});
+    const inp=m.el.querySelector('#ce-in'),err=m.el.querySelector('#ce-err');
+    const h=bindEmojiInput(inp,p.custom_emoji,()=>{err.textContent=''});
+    const q=m.el.querySelector('#ce-q');['🤩','🥰','😈','🐉','🦁','🍀','💎','🚀','🎮','🌈'].forEach(e=>{const s=document.createElement('span');s.textContent=e;s.onclick=()=>h.set(e);q.appendChild(s)});
+    m.el.querySelector('#ce-no').onclick=m.close;
+    const off=m.el.querySelector('#ce-off');
+    if(off)off.onclick=async()=>{if(await this.tx(0,{custom_emoji:''},'Смайлик убран')){Store.prog.has_custom=true;Store.saveLocal();m.close()}};
+    m.el.querySelector('#ce-ok').onclick=async()=>{
+      const v=Emoji.last(h.get()||inp.value);if(!v){err.textContent='Вставь один эмодзи';return}
+      if(await this.tx(owned?0:PRICES.cemoji,{custom_emoji:v},owned?'Смайлик обновлён':'Смайлик куплен!')){Store.prog.has_custom=true;Store.saveLocal();m.close()}
+    };
+  },
+  async title(id){
+    const p=Store.p,owned=Store.prog.titles.includes(id);
+    if(p.title_id===id)return;
+    if(owned){
+      Store.p.title_id=id;Store.saveLocal();Store.patch({title_id:id});Sync.flush();this.render();UI.toast('Титул надет');return;
+    }
+    if(p.coins<PRICES.title){UI.toast('Не хватает монет');return}
+    await this.tx(PRICES.title,{title_id:id},'Титул «'+TITLES[id]+'» куплен!');
+  }
+};
+
+/* ============================================================================
+   Клубы
+   ============================================================================ */
+const Club={
+  create(done){
+    const m=UI.modal(`<h2>Создать клуб</h2><p>Название 2–16 символов. Если такой клуб уже есть у друзей — просто введи то же название, и ты вступишь в него.</p>
+      <input id="cl-in" class="input2" maxlength="16" autocomplete="off" placeholder="Название клуба"><div class="sub" id="cl-err" style="min-height:22px;color:#ffb3bd"></div>
+      <div style="display:flex;gap:10px;justify-content:center"><button class="btn green" id="cl-ok">Создать</button><button class="btn dark" id="cl-no">Отмена</button></div>`,{sticky:true});
+    const inp=m.el.querySelector('#cl-in'),err=m.el.querySelector('#cl-err');
+    m.el.querySelector('#cl-no').onclick=m.close;
+    m.el.querySelector('#cl-ok').onclick=()=>{
+      const v=inp.value.trim().replace(/\s+/g,' ');
+      if(!CLUB_RE.test(v)){err.textContent='2–16 символов: буквы, цифры, пробел, _ - . !';return}
+      Store.p.club_id=v;Store.patch({club_id:v});Sync.flush();m.close();UI.toast('Клуб «'+v+'»');done&&done();
+    };
+    setTimeout(()=>inp.focus(),50);
+  },
+  leave(done){
+    UI.confirm('Выйти из клуба «'+esc(Store.p.club_id)+'»?',()=>{Store.p.club_id='';Store.patch({club_id:''});Sync.flush();UI.toast('Ты вышел из клуба');done&&done()});
   }
 };
 
@@ -1291,15 +1647,22 @@ const Shop={
    ============================================================================ */
 const Profile={
   draft:null,
-  leave(){this.draft=null},
+  leave(){this.draft=null;const s=$('#s-profile');s.classList.remove('neonbg');$('#pf-bg').innerHTML=''},
   render(){
     const p=Store.p,pr=Store.prog;
     const bioText=this.draft!=null?this.draft:p.bio;
-    $('#pf-box').innerHTML=`<div class="pf-top">${UI.chip(p.emoji,150,'float')}</div><div class="pf-name">${nameHTML(p.nickname,p.verified)}</div>
+    const neon=p.banner_id==='neon';
+    $('#s-profile').classList.toggle('neonbg',neon);$('#pf-bg').innerHTML=neon?neonSVG():'';
+    const myTitles=pr.titles.length?`<div class="card"><div class="sub" style="margin-top:0">Мои титулы</div><div class="trow"><button data-t="" class="${p.title_id?'':'on'}">Без титула</button>${pr.titles.map(id=>`<button data-t="${id}" class="${p.title_id===id?'on':''}">${titleHTML(id)}</button>`).join('')}</div></div>`:'';
+    $('#pf-box').innerHTML=`<div class="pf-top">${UI.chip(emo(p),150,'float')}</div><div class="pf-name">${nameHTML(p.nickname,p.verified,p.has_event_pin)}</div>
+    ${metaHTML(p,'c')}
     <div class="stats"><div class="chip">${Icons.star}<span>${p.score}</span></div><div class="chip">${Icons.coin}<span>${p.coins}</span></div></div>
+    <div class="card"><div class="tc"><div class="tree-big">${treeSVG(p.toys)}</div><div class="tinfo"><div class="st2">Новогодняя ёлка</div><div class="chip">${Icons.toy}<span>${p.toys}</span></div><div class="sub" style="margin:0">+1 игрушка за каждую победу</div></div></div></div>
+    <div class="card"><div class="clubrow"><div style="min-width:0"><div class="sub" style="margin:0">Клуб</div>${p.club_id?clubHTML(p.club_id):'<div class="st2" style="opacity:.7">Ты не в клубе</div>'}</div><button class="btn ${p.club_id?'red':'green'} mini" id="pf-club" style="margin:0">${Icons.shield}${p.club_id?'Выйти из клуба':'Создать клуб'}</button></div></div>
+    ${myTitles}
     <div class="card"><div class="sub" style="margin-top:0">Твой смайлик</div>
       <div class="emorow"><input id="pf-emoji" class="input2 emo" autocomplete="off" value="${esc(p.emoji)}"><button class="btn green mini" id="pf-save" style="margin:0">Сохранить</button></div>
-      <div class="quick" id="pf-quick" style="justify-content:center;margin-top:8px"></div></div>
+      <div class="quick" id="pf-quick" style="justify-content:center;margin-top:8px"></div>${p.custom_emoji?`<div class="sub">Сейчас показывается твой смайлик ${esc(p.custom_emoji)} из магазина</div>`:''}</div>
     <div class="card"><div class="sub" style="margin-top:0">О себе</div>
       <textarea id="pf-bio" class="input2 ta" maxlength="${BIO_MAX}" placeholder="Расскажи о себе (до ${BIO_MAX} символов)">${esc(bioText)}</textarea>
       <div class="bio-row"><span class="cnt" id="pf-bio-c"></span><button class="btn green mini" id="pf-bio-save" style="margin:0">Сохранить</button></div></div>
@@ -1308,12 +1671,9 @@ const Profile={
     const ic=$('#pf-icons'),pn=$('#pf-pins');
     pr.icons.forEach((id,i)=>{const s=document.createElement('div');s.className='slot'+(id?' f':'');s.innerHTML=id?IconsLibrary.get(id).svg:'<span class="plus">+</span>';s.onclick=()=>this.pick('icons',i);ic.appendChild(s)});
     pr.pins.forEach((id,i)=>{const s=document.createElement('div');s.className='slot'+(id?' f':'');s.innerHTML=id?PinsLibrary.get(id).render():'<span class="plus">+</span>';s.onclick=()=>this.pick('pins',i);pn.appendChild(s)});
-    const em=$('#pf-emoji');let cur=p.emoji;
-    const q=$('#pf-quick');Emoji.quick.forEach(e=>{const s=document.createElement('span');s.textContent=e;s.onclick=()=>{cur=e;em.value=e};q.appendChild(s)});
-    em.addEventListener('focus',()=>em.select());
-    em.addEventListener('input',e=>{if(e.isComposing)return;const g=Emoji.last(em.value);if(g){cur=g;em.value=g}else{em.value=cur;em.classList.remove('shake');void em.offsetWidth;em.classList.add('shake')}});
-    em.addEventListener('compositionend',()=>em.dispatchEvent(new Event('input')));
-    $('#pf-save').onclick=()=>{if(!cur)return;Store.p.emoji=cur;Store.patch();UI.toast('Смайлик обновлён');this.render()};
+    const em=$('#pf-emoji');const h=bindEmojiInput(em,p.emoji);
+    const q=$('#pf-quick');Emoji.quick.forEach(e=>{const s=document.createElement('span');s.textContent=e;s.onclick=()=>h.set(e);q.appendChild(s)});
+    $('#pf-save').onclick=()=>{const v=h.get();if(!v)return;Store.p.emoji=v;Store.patch({emoji:v});UI.toast('Смайлик обновлён');this.render()};
     const ta=$('#pf-bio'),cnt=$('#pf-bio-c');
     const upd=()=>{cnt.textContent=Array.from(ta.value).length+'/'+BIO_MAX};upd();
     ta.addEventListener('input',()=>{this.draft=ta.value;upd()});
@@ -1321,7 +1681,12 @@ const Profile={
       const v=cleanBio(ta.value);Store.p.bio=v;this.draft=null;
       Store.patch({bio:v});Sync.flush();ta.value=v;upd();UI.toast('Описание сохранено');
     };
+    $('#pf-club').onclick=()=>p.club_id?Club.leave(()=>this.render()):Club.create(()=>this.render());
+    $$('#pf-box .trow button').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.t;Store.p.title_id=id;Store.saveLocal();Store.patch({title_id:id});Sync.flush();this.render();
+    });
     $('#pf-out').onclick=()=>UI.confirm('Выйти из аккаунта?',async()=>{await Sync.flush();await Api.signOut();Store.clear();Boot.toAuth()});
+    Store.refreshMeta().then(ch=>{if(ch&&Nav.cur==='profile')this.render()});
   },
   pick(kind,slot){
     const pr=Store.prog,lib=kind==='icons'?IconsLibrary.items:PinsLibrary.items;
@@ -1334,16 +1699,18 @@ const Profile={
 };
 
 /* ============================================================================
-   Ивенты (заглушка с готовой структурой)
+   Ивент: Новогодняя ёлка
    ============================================================================ */
 const EventsManager={
-  events:[/* {id:'jan',title:'Зимний турнир',start:'2027-01-01',end:'2027-01-31',rewards:[]} */],
-  current(){const now=new Date().toISOString().slice(0,10);return this.events.find(e=>e.start<=now&&now<=e.end)||null},
   render(){
-    const box=$('#ev-box'),cur=this.current();
-    if(cur){box.innerHTML=`<h2 class="t">${cur.title}</h2>`;return}
-    box.innerHTML=`<div class="ecal">${Icons.cal}</div><h2 class="t">Скоро здесь появятся ежемесячные события!</h2><div class="t" style="font-size:17px;opacity:.9">Турниры, награды и эксклюзивные пины</div>
-    <div class="evrow"><div class="evc">${Icons.lock}<span class="t">Месяц 1</span></div><div class="evc">${Icons.lock}<span class="t">Месяц 2</span></div><div class="evc">${Icons.lock}<span class="t">Месяц 3</span></div></div>`;
+    const p=Store.p;
+    $('#ev-box').innerHTML=`<h2 class="t">Новогодняя ёлка</h2>
+    <div class="evtree">${treeSVG(p.toys,'')}</div>
+    <div class="chip big">${Icons.toy}<span>${p.toys}</span></div>
+    <div class="t" style="font-size:18px;opacity:.95;margin:10px 0">Побеждай в шашках — за каждую победу на ёлке появляется новая игрушка!</div>
+    <button class="btn yellow" id="ev-rate">${Icons.cup}Рейтинг ёлок</button>
+    ${p.has_event_pin?`<div class="t" style="font-size:16px">${Icons.snow} У тебя есть новогодний пин</div>`:''}`;
+    $('#ev-rate').onclick=()=>{Leaders.tab='toys';Nav.show('leaders')};
   }
 };
 
@@ -1378,7 +1745,9 @@ async function init(){
   set('#nv-prof',Icons.person+'<span>Профиль</span>');set('#nv-shop',Icons.bag+'<span>Магазин</span>');set('#nv-lead',Icons.cup+'<span>Лидеры</span>');set('#nv-event',Icons.cal+'<span>Ивент</span>');
   set('#nv-play',Icons.play+'<span>ИГРАТЬ</span>');
   $('#lb-prof').onclick=$('#nv-prof').onclick=()=>Nav.show('profile');
-  $('#nv-shop').onclick=()=>Nav.show('shop');$('#nv-lead').onclick=()=>Nav.show('leaders');$('#nv-event').onclick=()=>Nav.show('event');
+  $('#nv-shop').onclick=()=>Nav.show('shop');$('#nv-lead').onclick=()=>{Leaders.tab='score';Nav.show('leaders')};$('#nv-event').onclick=()=>Nav.show('event');
+  $('#lb-tree').onclick=()=>Nav.show('event');
+  $$('#ld-tabs button').forEach(b=>b.onclick=()=>{Leaders.tab=b.dataset.t;Leaders.render()});
   $('#nv-play').onclick=()=>Game.start();
   $('#sh-back').onclick=$('#pf-back').onclick=$('#ev-back').onclick=$('#ld-back').onclick=()=>Nav.show('lobby');
   $('#g-exit').onclick=()=>Game.exit();
