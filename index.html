@@ -244,6 +244,22 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 .trow button{background:none;border:0;cursor:pointer;padding:3px;font:inherit;color:#fff}
 .trow button.on{outline:3px solid #ffc82e;border-radius:14px}
 .evtree{width:150px}
+.nav{gap:6px}.nav .btn{font-size:13.5px}.nav .btn svg{width:30px;height:30px}
+.bg-clubs{background:linear-gradient(#ff9a3d,#e0457b 50%,#3b2a9c)}
+.clname{display:flex;align-items:center;gap:6px;font-size:26px;text-shadow:var(--ts);justify-content:center;min-width:0}
+.clname svg{width:30px;height:30px;flex:none}.clname .nt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clname.sm{font-size:20px;justify-content:flex-start}.clname.sm svg{width:22px;height:22px}
+.cldesc{font-size:16px;margin:6px 0 10px;text-shadow:var(--ts);overflow-wrap:anywhere;line-height:1.25}
+.cldesc.empty{opacity:.65}
+.cl-cnt{font-size:14px;opacity:.9;text-shadow:var(--ts)}
+.rolebadge{display:inline-flex;align-items:center;padding:0 8px;border-radius:10px;border:2px solid var(--ink);line-height:16px;font-size:12px;white-space:nowrap;text-shadow:var(--ts);background:#4b4a8a}
+.rolebadge.r-creator{background:linear-gradient(#ffd23f,#ff9a1f);color:var(--ink);text-shadow:none}
+.rolebadge.r-player{background:#5d6fb8}.rolebadge.r-player2{background:#1fae5b}.rolebadge.r-player3{background:#a259ff}
+.csearch{display:flex;gap:8px;margin:6px 0 10px}.csearch .input2{font-size:18px;padding:8px 12px}
+.lrow .nm.blk{display:block}
+.lrow.mine{background:#ffc82e55;border-color:#ffc82e}
+.lrow .btn.mini{margin:0;flex:none}
+.cdesc-in{margin-top:6px}
 .blocked{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;position:relative;z-index:2}
 .blocked h2{font-size:34px;text-shadow:var(--ts)}
 .blocked p{font-size:21px;line-height:1.25;text-shadow:var(--ts)}
@@ -352,6 +368,7 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
     <button class="btn green" id="nv-shop"></button>
     <button class="btn pink" id="nv-lead"></button>
     <button class="btn red" id="nv-event"></button>
+    <button class="btn yellow" id="nv-club"></button>
   </div>
   <div class="playwrap"><button class="btn yellow big" id="nv-play"></button></div>
 </section>
@@ -382,6 +399,12 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
   <div class="seg sm" id="ld-tabs"><button data-t="score" class="on">Оценки</button><button data-t="toys">Рейтинг ёлок</button></div>
   <div class="lmeta" id="ld-meta"></div>
   <div class="scroll" id="ld-list"></div>
+</section>
+
+<!-- Клубы -->
+<section class="screen bg-clubs" id="s-clubs">
+  <div class="hdr"><button class="btn mini dark" id="cl-back" style="margin:0"></button><div class="title t">Клубы</div><div class="sp"></div></div>
+  <div class="scroll" id="cl-box"></div>
 </section>
 
 <!-- Профиль -->
@@ -458,11 +481,20 @@ Object.assign(Icons,{
   shield:`<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="#3b8bff" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2l8 3v6c0 5-3.4 9-8 11z" fill="#1d4fb8" opacity=".45"/><path d="M12 7l1.6 3.2 3.4.5-2.5 2.4.6 3.4-3.1-1.7-3.1 1.7.6-3.4-2.5-2.4 3.4-.5z" fill="#ffd23f"/></svg>`,
   heart:`<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z" fill="#ff4d6d" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 8.8c.4-1 1.2-1.6 2.2-1.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".85"/></svg>`,
   snow:`<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Новогодний пин"><g stroke="#8fe3ff" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/></g><g stroke="#8fe3ff" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M9 4l3 2.6L15 4M9 20l3-2.6L15 20M3 10.5l3.8-.2L7.8 7M21 13.5l-3.8.2-1-3.3M3 13.5l3.8.2 1 3.3M21 10.5l-3.8-.2L16.2 7"/></g><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="#4fb6e6" stroke-width="1.2"/></svg>`,
+  club:`<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.6" fill="#fff" stroke="#1b1340" stroke-width="1.8"/><circle cx="17" cy="9" r="3" fill="#ffe08a" stroke="#1b1340" stroke-width="1.8"/><path d="M1.8 20c.4-4 3-6 6.2-6s5.8 2 6.2 6z" fill="#fff" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 14.4c.7-.3 1.4-.4 2-.4 2.8 0 4.7 1.8 5.1 5h-5.4" fill="#ffe08a" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
   toy:`<svg viewBox="0 0 24 24"><rect x="9.5" y="1.5" width="5" height="4" rx="1" fill="#d98e00" stroke="#1b1340" stroke-width="1.4"/><circle cx="12" cy="14" r="8.5" fill="#ff4d5e" stroke="#1b1340" stroke-width="1.8"/><path d="M6.5 12.5q5.5-3 11 0" stroke="#ffd23f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 9.8q1.2-1.6 3-2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/></svg>`
 });
 // ник + значки: синяя галочка (is_verified) и новогодняя снежинка (has_event_pin)
 const nameHTML=(name,verified,pin)=>`<span class="nt">${esc(name)}</span>${verified===true?Icons.verified:''}${pin===true?Icons.snow:''}`;
 const TITLES={genius:'Умник',winner:'Победитель',best:'Лучший игрок',legend:'Легенда'};
+const ROLES={creator:'Создатель',player:'Игрок',player2:'Игрок ур.2',player3:'Игрок ур.3'};
+const ROLE_PR={creator:0,player2:1,player3:2,player:3};
+const CLUB_DESC_MAX=200;
+const CLUB_MAX=15;
+const roleHTML=r=>`<span class="rolebadge r-${ROLES[r]?r:'player'}">${esc(ROLES[r]||ROLES.player)}</span>`;
+const canEditDesc=r=>r==='creator'||r==='player2';
+const plural=(n,a,b,c)=>{const m=n%100,k=n%10;return n+' '+((m>10&&m<20)?c:k===1?a:(k>=2&&k<=4)?b:c)};
+const cleanDesc=s=>Array.from(String(s||'').replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g,'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim()).slice(0,CLUB_DESC_MAX).join('');
 const NICK_RE=/^[\p{L}\p{N}_\- ]{3,12}$/u;
 const CLUB_RE=/^[\p{L}\p{N}_\- .!]{2,16}$/u;
 const PRICES={rename:50,neon:100,cemoji:30,title:50};
@@ -473,7 +505,7 @@ const likesHTML=n=>`<span class="lk">${Icons.heart}<b>${n|0}</b></span>`;
 const metaHTML=(u,cls='')=>`<div class="meta ${cls}">${titleHTML(u.title_id)}${clubHTML(u.club_id)}${likesHTML(u.likes)}</div>`;
 // строка профиля из базы → единый вид (пустые/NULL поля получают значения по умолчанию)
 const normRow=u=>({id:u.id,nickname:u.nickname||'',emoji:u.emoji||'🙂',custom_emoji:u.custom_emoji||'',score:u.score|0,toys:u.toys|0,likes:u.likes|0,
-  liked_by:Array.isArray(u.liked_by)?u.liked_by.map(String):[],club_id:u.club_id||'',title_id:TITLES[u.title_id]?u.title_id:'',
+  liked_by:Array.isArray(u.liked_by)?u.liked_by.map(String):[],club_id:u.club_id||'',club_role:ROLES[u.club_role]?u.club_role:'',club_desc:u.club_desc||'',title_id:TITLES[u.title_id]?u.title_id:'',
   banner_id:u.banner_id==='neon'?'neon':'default',is_verified:u.is_verified===true,has_event_pin:u.has_event_pin===true,
   is_blocked:u.is_blocked===true,bio:u.bio||'',showcase:u.showcase||{}});
 // ёлка: количество игрушек на ветках (до 16 штук)
@@ -689,7 +721,7 @@ const LocalDB={
   get(){try{return JSON.parse(localStorage.getItem(this.K))||{users:{},session:null}}catch(e){return{users:{},session:null}}},
   set(d){try{localStorage.setItem(this.K,JSON.stringify(d))}catch(e){}}
 };
-const DEMO_EXTRA={0:{title_id:'legend',club_id:'Шашечники',likes:7,has_event_pin:true},1:{title_id:'best',club_id:'Шашечники',likes:3},2:{title_id:'winner',likes:1},3:{title_id:'genius',club_id:'Вихри'}};
+const DEMO_EXTRA={0:{title_id:'legend',club_id:'Шашечники',club_role:'creator',club_desc:'Лучшие шашисты двора. Заходи, сыграем!',likes:7,has_event_pin:true},1:{title_id:'best',club_id:'Шашечники',club_role:'player2',likes:3},2:{title_id:'winner',likes:1},3:{title_id:'genius',club_id:'Вихри',club_role:'creator',club_desc:'Быстрые партии и дамки.'},4:{club_id:'Вихри',club_role:'player'}};
 const DEMO_PLAYERS=[['Королева',124,'👑'],['Шашечник',108,'🦊'],['Дамка',97,'🐼'],['Вихрь',85,'🌪️'],['Тигра',76,'🐯'],['Ниндзя',66,'🥷'],['Зевс',58,'⚡'],['Пират',47,'🏴‍☠️'],['Лягух',39,'🐸'],['Единорог',30,'🦄'],['Новичок',18,'🙂'],['Малыш',9,'🐣']];
 const Api={
   sb:null,online:false,loginNick:'',
@@ -719,7 +751,7 @@ const Api={
     const safe=nick.trim().toLowerCase().replace(/[^a-z0-9]/g,ch=>'_'+ch.codePointAt(0).toString(36).padStart(4,'0'));
     return safe+'@roundbattles.game';
   },
-  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked,club_id,likes,liked_by,banner_id,custom_emoji,title_id,toys,has_event_pin'},
+  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked,club_id,club_desc,club_role,likes,liked_by,banner_id,custom_emoji,title_id,toys,has_event_pin'},
   // kind: 'net' — нет связи (можно повторить позже), 'db' — база отклонила запрос (права, колонка, ограничение)
   err(e){
     const x=this._err(e);
@@ -821,6 +853,7 @@ const Api={
   },
   async update(uid,patch){
     patch=Object.assign({},patch);
+    ['club_id','club_role'].forEach(k=>{if(k in patch&&!patch[k])patch[k]=null});   // выход из клуба → NULL в базе
     if(!this.online){
       const d=LocalDB.get();const k=Object.keys(d.users).find(k=>d.users[k].profile.id===uid);
       if(k){Object.assign(d.users[k].profile,patch);LocalDB.set(d)}return;
@@ -876,6 +909,72 @@ const Api={
     const r=await this.sb.from('profiles').select('likes,is_verified,has_event_pin,is_blocked').eq('id',uid).maybeSingle();
     return r.error?null:r.data;
   },
+  // ---------- Клубы ----------
+  async joinClub(name){
+    if(!this.online){
+      if(this.localClubRows().filter(r=>r.club_id===name).length>=CLUB_MAX){const e=new Error('Клуб заполнен');e.full=true;throw e}
+      return true;
+    }
+    const r=await this.sb.rpc('join_club',{club_name:name});
+    if(!r.error)return true;
+    const m=String(r.error.message||'')+' '+String(r.error.details||'')+' '+String(r.error.hint||'');
+    if(/club_full/i.test(m)){const e=new Error('Клуб заполнен');e.full=true;throw e}
+    if(/already|in_club/i.test(m)){throw new Error('Ты уже в клубе')}
+    throw this.err(r.error);
+  },
+  localClubRows(){
+    const d=LocalDB.get(),rows=Object.values(d.users).map(u=>Object.assign({},u.profile));
+    DEMO_PLAYERS.forEach((x,i)=>{const ex=DEMO_EXTRA[i];if(ex&&ex.club_id)rows.push(Object.assign({id:'demo'+i,nickname:x[0],emoji:x[2],score:x[1],is_verified:i===0},ex,{club_desc:(d.demoDesc&&d.demoDesc[ex.club_id])||ex.club_desc||''}))});
+    return rows.filter(r=>r.club_id);
+  },
+  aggClubs(rows,q){
+    const map=new Map(),low=String(q||'').trim().toLowerCase();
+    (rows||[]).forEach(r=>{
+      const n=r.club_id;if(!n||r.is_blocked===true)return;
+      if(low&&!n.toLowerCase().includes(low))return;
+      let c=map.get(n);if(!c){c={name:n,count:0,desc:'',pr:9};map.set(n,c)}
+      c.count++;const pr=ROLE_PR[r.club_role]!=null?ROLE_PR[r.club_role]:5;
+      if(r.club_desc&&pr<c.pr){c.desc=r.club_desc;c.pr=pr}     // описание берём у самой высокой должности
+    });
+    return [...map.values()].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)).slice(0,30);
+  },
+  async clubSearch(q){
+    q=String(q||'').trim();
+    if(!this.online)return this.aggClubs(this.localClubRows(),q);
+    let b=this.sb.from('profiles').select('club_id,club_role,club_desc,is_blocked').not('club_id','is',null).neq('club_id','');
+    if(q)b=b.ilike('club_id','%'+q.replace(/[\\%_]/g,m=>'\\'+m)+'%');
+    const r=await b.limit(1000);
+    if(r.error)throw this.err(r.error);
+    return this.aggClubs(r.data,q);
+  },
+  // точное имя клуба без учёта регистра → как он записан в базе (или null)
+  async clubFind(name){
+    if(!this.online){const low=name.toLowerCase(),r=this.localClubRows().find(x=>x.club_id.toLowerCase()===low);return r?r.club_id:null}
+    const r=await this.sb.from('profiles').select('club_id').ilike('club_id',name.replace(/[\\%_]/g,m=>'\\'+m)).limit(1);
+    if(r.error)throw this.err(r.error);
+    return r.data&&r.data[0]?r.data[0].club_id:null;
+  },
+  async clubMembers(name){
+    if(!this.online)return this.localClubRows().filter(r=>r.club_id===name).sort((a,b)=>(ROLE_PR[a.club_role]??5)-(ROLE_PR[b.club_role]??5)||(b.score|0)-(a.score|0));
+    const r=await this.sb.from('profiles').select(this.cols().replace(',coins','')).eq('club_id',name).not('is_blocked','is',true).order('score',{ascending:false}).limit(100);
+    if(r.error)throw this.err(r.error);
+    return (r.data||[]).slice().sort((a,b)=>(ROLE_PR[a.club_role]??5)-(ROLE_PR[b.club_role]??5)||(b.score|0)-(a.score|0));
+  },
+  // Описание хранится у каждого участника; менять сразу у всех может только SQL-функция set_club_desc
+  async clubSetDesc(name,desc){
+    if(!this.online){
+      const d=LocalDB.get();Object.values(d.users).forEach(u=>{if(u.profile.club_id===name)u.profile.club_desc=desc});
+      d.demoDesc=d.demoDesc||{};d.demoDesc[name]=desc;LocalDB.set(d);return true;
+    }
+    const r=await this.sb.rpc('set_club_desc',{club:name,descr:desc});
+    if(!r.error)return true;
+    const m=String(r.error.message||'');
+    if(/forbidden/i.test(m))throw new Error('Менять описание могут только создатель и игроки ур.2');
+    if(/could not find the function|schema cache/i.test(m)||r.error.code==='PGRST202'||r.error.code==='42883'){
+      await this.update(Store.uid,{club_desc:desc});return 'partial';     // функции ещё нет — сохраняем хотя бы у себя
+    }
+    throw this.err(r.error);
+  },
   async leaders(uid,field,myVal){
     if(!this.online){
       const d=LocalDB.get();
@@ -907,7 +1006,7 @@ const Store={
     this.p={
       nickname:profile.nickname,emoji:profile.emoji||'😎',score:profile.score|0,coins:profile.coins|0,
       verified:profile.is_verified===true,bio:cleanBio(profile.bio),
-      custom_emoji:profile.custom_emoji||'',club_id:profile.club_id||'',likes:profile.likes|0,
+      custom_emoji:profile.custom_emoji||'',club_id:profile.club_id||'',club_role:profile.club_id&&ROLES[profile.club_role]?profile.club_role:'',club_desc:profile.club_desc||'',likes:profile.likes|0,
       banner_id:profile.banner_id==='neon'?'neon':'default',title_id:TITLES[profile.title_id]?profile.title_id:'',
       toys:profile.toys|0,has_event_pin:profile.has_event_pin===true
     };
@@ -939,13 +1038,15 @@ const Store={
     if(typeof un.title_id==='string'&&(un.title_id===''||TITLES[un.title_id])){p.title_id=un.title_id;q.title_id=un.title_id}
     if(un.banner_id==='neon'||un.banner_id==='default'){p.banner_id=un.banner_id;q.banner_id=un.banner_id}
     if(typeof un.club_id==='string'){p.club_id=un.club_id.slice(0,16);q.club_id=p.club_id}
+    if(typeof un.club_role==='string'&&(un.club_role===''||ROLES[un.club_role])){p.club_role=un.club_role;q.club_role=p.club_role}
+    if(typeof un.club_desc==='string'){p.club_desc=cleanDesc(un.club_desc);q.club_desc=p.club_desc}
     if(typeof un.nickname==='string'&&NICK_RE.test(un.nickname)){p.nickname=un.nickname;q.nickname=un.nickname}
     if(Object.keys(q).length)Sync.queue(q);
   },
   // строка профиля в том же виде, что приходит из базы (для общих функций отрисовки)
   row(){
     const p=this.p;
-    return{id:this.uid,nickname:p.nickname,emoji:p.emoji,custom_emoji:p.custom_emoji,score:p.score,toys:p.toys,likes:p.likes,liked_by:[],club_id:p.club_id,
+    return{id:this.uid,nickname:p.nickname,emoji:p.emoji,custom_emoji:p.custom_emoji,score:p.score,toys:p.toys,likes:p.likes,liked_by:[],club_id:p.club_id,club_role:p.club_role,club_desc:p.club_desc,
       title_id:p.title_id,banner_id:p.banner_id,is_verified:p.verified,has_event_pin:p.has_event_pin,bio:p.bio,showcase:this.showcase()};
   },
   // лайки, галочка, пин и блокировка меняются не нами — подтягиваем свежие значения (не чаще раза в 30 с)
@@ -966,8 +1067,8 @@ const Store={
   patch(extra){Sync.queue(Object.assign({emoji:this.p.emoji,score:this.p.score,coins:this.p.coins,toys:this.p.toys},extra||{}))},
   pushShowcase(){this.saveLocal();Sync.queue({showcase:this.showcase()});return Sync.flush()}
 };
-const FIELD_NAMES={bio:'описание',emoji:'смайлик',score:'оценки',coins:'монеты',showcase:'витрина',toys:'игрушки',nickname:'ник',club_id:'клуб',banner_id:'фон',custom_emoji:'свой смайлик',title_id:'титул'};
-const UNSYNC_KEYS=['bio','emoji','custom_emoji','title_id','banner_id','club_id','nickname'];
+const FIELD_NAMES={bio:'описание',emoji:'смайлик',score:'оценки',coins:'монеты',showcase:'витрина',toys:'игрушки',nickname:'ник',club_id:'клуб',club_role:'должность в клубе',club_desc:'описание клуба',banner_id:'фон',custom_emoji:'свой смайлик',title_id:'титул'};
+const UNSYNC_KEYS=['bio','emoji','custom_emoji','title_id','banner_id','club_id','club_role','club_desc','nickname'];
 const Sync={
   pending:{},pendingUid:null,timer:null,warned:false,
   queue(patch){
@@ -1624,21 +1725,154 @@ const Shop={
    Клубы
    ============================================================================ */
 const Club={
+  busy:false,
+  // Создать клуб: создатель получает роль 'creator'. Если имя уже занято — клуб не создаём, предлагаем вступить.
   create(done){
-    const m=UI.modal(`<h2>Создать клуб</h2><p>Название 2–16 символов. Если такой клуб уже есть у друзей — просто введи то же название, и ты вступишь в него.</p>
+    if(Store.p.club_id){UI.toast('Сначала выйди из текущего клуба');return}
+    const m=UI.modal(`<h2>Создать клуб</h2><p>Название 2–16 символов. Ты станешь создателем клуба.</p>
       <input id="cl-in" class="input2" maxlength="16" autocomplete="off" placeholder="Название клуба"><div class="sub" id="cl-err" style="min-height:22px;color:#ffb3bd"></div>
       <div style="display:flex;gap:10px;justify-content:center"><button class="btn green" id="cl-ok">Создать</button><button class="btn dark" id="cl-no">Отмена</button></div>`,{sticky:true});
-    const inp=m.el.querySelector('#cl-in'),err=m.el.querySelector('#cl-err');
+    const inp=m.el.querySelector('#cl-in'),err=m.el.querySelector('#cl-err'),ok=m.el.querySelector('#cl-ok');
     m.el.querySelector('#cl-no').onclick=m.close;
-    m.el.querySelector('#cl-ok').onclick=()=>{
+    ok.onclick=async()=>{
       const v=inp.value.trim().replace(/\s+/g,' ');
       if(!CLUB_RE.test(v)){err.textContent='2–16 символов: буквы, цифры, пробел, _ - . !';return}
-      Store.p.club_id=v;Store.patch({club_id:v});Sync.flush();m.close();UI.toast('Клуб «'+v+'»');done&&done();
+      ok.disabled=true;err.textContent='Проверяю…';
+      try{
+        if(await Api.clubFind(v)){err.textContent='Клуб с таким названием уже есть — найди его в разделе «Клубы»';ok.disabled=false;return}
+      }catch(e){err.textContent=e.kind==='net'?'Нет связи':'Не удалось проверить название';ok.disabled=false;return}
+      const p=Store.p;p.club_id=v;p.club_role='creator';p.club_desc='';
+      Store.patch({club_id:v,club_role:'creator',club_desc:''});Sync.flush();m.close();UI.toast('Клуб «'+v+'» создан');done&&done();
     };
     setTimeout(()=>inp.focus(),50);
   },
+  async join(name,done){
+    const p=Store.p;
+    if(p.club_id){UI.toast('Ты уже в клубе');return}
+    if(this.busy)return;this.busy=true;
+    try{
+      // лимит 15 человек проверяет SQL-функция join_club в базе (ошибка club_full)
+      await Api.joinClub(name);
+      p.club_id=name;p.club_role='player';p.club_desc='';
+      Store.patch({club_id:name,club_role:'player',club_desc:''});
+      await Sync.flush();UI.toast('Ты вступил в клуб «'+name+'»');done&&done();
+    }catch(e){
+      if(e&&e.full){UI.toast('Клуб заполнен');done&&done()}
+      else UI.toast(e&&e.kind==='net'?'Нет связи — не удалось вступить':((e&&e.message)||'Не удалось вступить'));
+    }finally{this.busy=false}
+  },
+  // Выход: club_id и club_role → NULL (после повторного вступления снова «Игрок»). Клуб остаётся, даже если вышел создатель.
   leave(done){
-    UI.confirm('Выйти из клуба «'+esc(Store.p.club_id)+'»?',()=>{Store.p.club_id='';Store.patch({club_id:''});Sync.flush();UI.toast('Ты вышел из клуба');done&&done()});
+    UI.confirm('Выйти из клуба «'+esc(Store.p.club_id)+'»?',()=>{
+      const p=Store.p;p.club_id='';p.club_role='';p.club_desc='';
+      Store.patch({club_id:'',club_role:'',club_desc:''});Sync.flush();UI.toast('Ты вышел из клуба');done&&done();
+    });
+  }
+};
+
+/* ============================================================================
+   Экран «Клубы»: поиск, вступление, мой клуб (описание, участники, должности)
+   ============================================================================ */
+const Clubs={
+  q:'',timer:null,seq:0,mseq:0,members:null,desc:'',draft:null,
+  render(){
+    $('#cl-box').innerHTML=`<div id="cl-panel"></div>
+      <div class="sub" style="margin:4px 0">Поиск клуба</div>
+      <div class="csearch"><input id="cl-q" class="input2" maxlength="16" autocomplete="off" placeholder="Название клуба" value="${esc(this.q)}"></div>
+      <div id="cl-list"><div class="sub">Загрузка…</div></div>`;
+    const qi=$('#cl-q');
+    qi.addEventListener('input',()=>{this.q=qi.value;clearTimeout(this.timer);this.timer=setTimeout(()=>this.search(),350)});
+    this.drawPanel();this.search();
+  },
+  leave(){clearTimeout(this.timer)},
+  async search(){
+    const my=++this.seq,box=$('#cl-list');if(!box)return;
+    try{
+      const list=await Api.clubSearch(this.q);
+      if(my!==this.seq||Nav.cur!=='clubs')return;
+      this.drawList(list);
+    }catch(e){if(my===this.seq&&$('#cl-list'))$('#cl-list').innerHTML=`<div class="sub">${esc(e.message||'Не удалось загрузить')}</div>`}
+  },
+  drawList(list){
+    const box=$('#cl-list');if(!box)return;const p=Store.p;box.innerHTML='';
+    if(!list.length){box.innerHTML=`<div class="sub">${this.q.trim()?'Клубы не найдены':'Клубов пока нет — создай первый!'}</div>`;return}
+    list.forEach(c=>{
+      const mine=p.club_id===c.name;
+      const d=document.createElement('div');d.className='lrow'+(mine?' mine':'');
+      d.style.cursor='default';
+      d.innerHTML=`<div class="nm blk"><div class="clname sm">${Icons.shield}<span class="nt">${esc(c.name)}</span></div><div class="cl-cnt">${plural(c.count,'участник','участника','участников')} · ${c.count}/${CLUB_MAX}</div>${c.desc?`<div class="cldesc" style="margin:2px 0 0;font-size:14px">${esc(c.desc)}</div>`:''}</div>
+        <button class="btn green mini jn" ${p.club_id?'disabled':''}>${mine?'Твой клуб':'Вступить'}</button>`;
+      d.querySelector('.jn').onclick=()=>Club.join(c.name,()=>this.render());
+      box.appendChild(d);
+    });
+  },
+  drawPanel(){
+    const box=$('#cl-panel');if(!box)return;const p=Store.p;
+    if(!p.club_id){
+      box.innerHTML=`<div class="card" style="text-align:center"><div class="st2">Ты пока не в клубе</div><div class="sub" style="margin:4px 0 8px">Вступи в клуб из списка ниже или создай свой</div><button class="btn green mini" id="cl-new" style="margin:0">${Icons.shield}Создать клуб</button></div>`;
+      $('#cl-new').onclick=()=>Club.create(()=>this.render());
+      return;
+    }
+    const role=p.club_role||'player',edit=canEditDesc(role);
+    if(this.draft==null)this.draft=p.club_desc||'';
+    box.innerHTML=`<div class="card"><div class="clname">${Icons.shield}<span class="nt">${esc(p.club_id)}</span></div>
+      <div style="text-align:center;margin-top:4px">${roleHTML(role)}</div>
+      <div class="cldesc" id="cl-desc"></div>
+      ${edit?`<div class="cdesc-in"><textarea id="cl-din" class="input2 ta" style="height:72px" maxlength="${CLUB_DESC_MAX}" placeholder="Описание клуба (до ${CLUB_DESC_MAX} символов)"></textarea>
+        <div class="bio-row"><span class="cnt" id="cl-dc"></span><button class="btn green mini" id="cl-dsave" style="margin:0">Сохранить</button></div></div>`:''}
+      <div class="sub" id="cl-mh">Участники</div><div id="cl-mem"><div class="sub">Загрузка…</div></div>
+      <div style="text-align:center;margin-top:8px"><button class="btn red mini" id="cl-leave" style="margin:0">${Icons.logout}Выйти из клуба</button></div></div>`;
+    this.drawDesc(p.club_desc);
+    if(edit){
+      const ta=$('#cl-din'),cnt=$('#cl-dc');ta.value=this.draft;
+      const upd=()=>{cnt.textContent=Array.from(ta.value).length+'/'+CLUB_DESC_MAX};upd();
+      ta.addEventListener('input',()=>{this.draft=ta.value;upd()});
+      $('#cl-dsave').onclick=()=>this.saveDesc();
+    }
+    $('#cl-leave').onclick=()=>Club.leave(()=>{this.members=null;this.draft=null;this.render()});
+    this.loadMembers();
+  },
+  drawDesc(t){
+    const el=$('#cl-desc');if(!el)return;
+    el.classList.toggle('empty',!t);el.textContent=t||'Описание пока не добавлено';
+  },
+  async saveDesc(){
+    const p=Store.p,name=p.club_id;if(!name||!canEditDesc(p.club_role||'player'))return;
+    const v=cleanDesc($('#cl-din').value),b=$('#cl-dsave');b.disabled=true;
+    try{
+      const r=await Api.clubSetDesc(name,v);
+      p.club_desc=v;this.draft=v;$('#cl-din').value=v;this.drawDesc(v);
+      UI.toast(r==='partial'?'Сохранено только у тебя: добавь SQL-функцию set_club_desc':'Описание сохранено');
+      this.search();
+    }catch(e){UI.toast(e.kind==='net'?'Нет связи — не сохранено':(e.message||'Не удалось сохранить'))}
+    finally{b.disabled=false}
+  },
+  async loadMembers(){
+    const my=++this.mseq,name=Store.p.club_id;
+    try{
+      const rows=(await Api.clubMembers(name)).map(normRow);
+      if(my!==this.mseq||Store.p.club_id!==name||Nav.cur!=='clubs')return;
+      this.members=rows;
+      const mine=rows.find(r=>r.id===Store.uid);
+      if(mine){const rl=ROLES[mine.club_role]?mine.club_role:'player';
+        if(rl!==Store.p.club_role){Store.p.club_role=rl;this.drawPanel();return}}   // роль могла измениться на сервере
+      const d=Api.aggClubs(rows.map(r=>Object.assign({},r)),'')[0];
+      if(d&&d.desc&&d.desc!==Store.p.club_desc){Store.p.club_desc=d.desc;this.drawDesc(d.desc)}
+      this.drawMembers();
+    }catch(e){const m=$('#cl-mem');if(m&&my===this.mseq)m.innerHTML=`<div class="sub">${esc(e.message||'Не удалось загрузить участников')}</div>`}
+  },
+  drawMembers(){
+    const box=$('#cl-mem');if(!box||!this.members)return;box.innerHTML='';
+    $('#cl-mh').textContent='Участники · '+this.members.length;
+    this.members.forEach(u=>{
+      const me=u.id===Store.uid;
+      const v=me?Object.assign({},u,Store.row(),{liked_by:u.liked_by}):u;
+      const role=me?(Store.p.club_role||'player'):(ROLES[u.club_role]?u.club_role:'player');
+      const d=document.createElement('div');d.className='lrow'+(me?' me':'');
+      d.innerHTML=`${UI.eav(emo(v),40)}<div class="nm blk"><div style="display:flex;align-items:center;gap:2px">${nameHTML(v.nickname,v.is_verified,v.has_event_pin)}</div><div class="meta">${roleHTML(role)}</div></div><div class="sc">${Icons.star}<span>${v.score}</span></div>`;
+      d.onclick=()=>Leaders.openProfile(u,null);
+      box.appendChild(d);
+    });
   }
 };
 
@@ -1658,7 +1892,7 @@ const Profile={
     ${metaHTML(p,'c')}
     <div class="stats"><div class="chip">${Icons.star}<span>${p.score}</span></div><div class="chip">${Icons.coin}<span>${p.coins}</span></div></div>
     <div class="card"><div class="tc"><div class="tree-big">${treeSVG(p.toys)}</div><div class="tinfo"><div class="st2">Новогодняя ёлка</div><div class="chip">${Icons.toy}<span>${p.toys}</span></div><div class="sub" style="margin:0">+1 игрушка за каждую победу</div></div></div></div>
-    <div class="card"><div class="clubrow"><div style="min-width:0"><div class="sub" style="margin:0">Клуб</div>${p.club_id?clubHTML(p.club_id):'<div class="st2" style="opacity:.7">Ты не в клубе</div>'}</div><button class="btn ${p.club_id?'red':'green'} mini" id="pf-club" style="margin:0">${Icons.shield}${p.club_id?'Выйти из клуба':'Создать клуб'}</button></div></div>
+    <div class="card"><div class="clubrow"><div style="min-width:0"><div class="sub" style="margin:0">Клуб</div>${p.club_id?clubHTML(p.club_id)+' '+roleHTML(p.club_role||'player'):'<div class="st2" style="opacity:.7">Ты не в клубе</div>'}</div><button class="btn ${p.club_id?'red':'green'} mini" id="pf-club" style="margin:0">${Icons.shield}${p.club_id?'Выйти из клуба':'Создать клуб'}</button></div></div>
     ${myTitles}
     <div class="card"><div class="sub" style="margin-top:0">Твой смайлик</div>
       <div class="emorow"><input id="pf-emoji" class="input2 emo" autocomplete="off" value="${esc(p.emoji)}"><button class="btn green mini" id="pf-save" style="margin:0">Сохранить</button></div>
@@ -1717,7 +1951,7 @@ const EventsManager={
 /* ============================================================================
    Запуск
    ============================================================================ */
-const Views={splash:null,auth:AuthUI,lobby:Lobby,game:Game,shop:Shop,leaders:Leaders,profile:Profile,event:EventsManager};
+const Views={splash:null,auth:AuthUI,lobby:Lobby,game:Game,shop:Shop,leaders:Leaders,profile:Profile,event:EventsManager,clubs:Clubs};
 const Boot={
   // Блокировка проверяется здесь: сюда попадают и автоматический вход (Api.restore), и обычный вход по паролю
   enter(profile){
@@ -1742,10 +1976,10 @@ async function init(){
   document.addEventListener('contextmenu',e=>e.preventDefault());
   const set=(s,h)=>$(s).innerHTML=h;
   set('#sh-back',Icons.back);set('#pf-back',Icons.back);set('#ev-back',Icons.back);set('#ld-back',Icons.back);set('#g-exit',Icons.close);set('#ld-ref',Icons.refresh);
-  set('#nv-prof',Icons.person+'<span>Профиль</span>');set('#nv-shop',Icons.bag+'<span>Магазин</span>');set('#nv-lead',Icons.cup+'<span>Лидеры</span>');set('#nv-event',Icons.cal+'<span>Ивент</span>');
+  set('#nv-prof',Icons.person+'<span>Профиль</span>');set('#nv-shop',Icons.bag+'<span>Магазин</span>');set('#nv-lead',Icons.cup+'<span>Лидеры</span>');set('#nv-event',Icons.cal+'<span>Ивент</span>');set('#nv-club',Icons.club+'<span>Клубы</span>');set('#cl-back',Icons.back);
   set('#nv-play',Icons.play+'<span>ИГРАТЬ</span>');
   $('#lb-prof').onclick=$('#nv-prof').onclick=()=>Nav.show('profile');
-  $('#nv-shop').onclick=()=>Nav.show('shop');$('#nv-lead').onclick=()=>{Leaders.tab='score';Nav.show('leaders')};$('#nv-event').onclick=()=>Nav.show('event');
+  $('#nv-shop').onclick=()=>Nav.show('shop');$('#nv-lead').onclick=()=>{Leaders.tab='score';Nav.show('leaders')};$('#nv-event').onclick=()=>Nav.show('event');$('#nv-club').onclick=()=>Nav.show('clubs');$('#cl-back').onclick=()=>Nav.show('lobby');
   $('#lb-tree').onclick=()=>Nav.show('event');
   $$('#ld-tabs button').forEach(b=>b.onclick=()=>{Leaders.tab=b.dataset.t;Leaders.render()});
   $('#nv-play').onclick=()=>Game.start();
