@@ -260,6 +260,17 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 .lrow.mine{background:#ffc82e55;border-color:#ffc82e}
 .lrow .btn.mini{margin:0;flex:none}
 .cdesc-in{margin-top:6px}
+.g-boost{gap:6px;padding:8px 8px 12px}
+.bst{font-size:12px;padding:6px 2px 5px;min-width:0}.bst svg{width:34px;height:34px}
+.bst span{text-align:center;line-height:1.05;min-height:26px;display:flex;align-items:center}
+.bst .cnt{font-size:15px;min-width:26px;right:-4px;top:-9px}
+.piece.lt{z-index:3;filter:drop-shadow(0 0 5px #6fd3ff);animation:ltp .7s ease-in-out infinite alternate}
+@keyframes ltp{to{transform:scale(1.1)}}
+.piece.zap{animation:zap .52s ease;z-index:5}
+@keyframes zap{0%,100%{filter:none}20%,60%{filter:brightness(2.4) drop-shadow(0 0 8px #9be7ff)}40%,80%{filter:brightness(1)}}
+.piece.burn{animation:burn .55s ease forwards;z-index:1}
+@keyframes burn{0%{filter:none}30%{filter:brightness(3) sepia(1) saturate(5) hue-rotate(-25deg)}100%{filter:brightness(.15);opacity:0;transform:scale(.3) rotate(25deg)}}
+.ov .bolt{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .blocked{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;position:relative;z-index:2}
 .blocked h2{font-size:34px;text-shadow:var(--ts)}
 .blocked p{font-size:21px;line-height:1.25;text-shadow:var(--ts)}
@@ -491,6 +502,16 @@ const ROLES={creator:'Создатель',player:'Игрок',player2:'Игро�
 const ROLE_PR={creator:0,player2:1,player3:2,player:3};
 const CLUB_DESC_MAX=200;
 const CLUB_MAX=15;
+// Бустеры и титулы хранятся в базе (колонки boosters / titles, jsonb)
+const BOOSTER_IDS=['hint','auto','undo','lightning'];
+const BOOSTER_DEFAULT={hint:1,auto:1,undo:1,lightning:0};
+const jparse=v=>{if(typeof v==='string'){try{return JSON.parse(v)}catch(e){return null}}return v};
+const normBoosters=o=>{
+  o=jparse(o);
+  if(!o||typeof o!=='object'||Array.isArray(o))return Object.assign({},BOOSTER_DEFAULT);
+  const r={};BOOSTER_IDS.forEach(k=>{const n=Math.floor(Number(o[k]));r[k]=isFinite(n)&&n>0?Math.min(n,9999):0});return r;
+};
+const normTitles=a=>{a=jparse(a);return Array.isArray(a)?[...new Set(a.filter(id=>TITLES[id]))]:[]};
 const roleHTML=r=>`<span class="rolebadge r-${ROLES[r]?r:'player'}">${esc(ROLES[r]||ROLES.player)}</span>`;
 const canEditDesc=r=>r==='creator'||r==='player2';
 const plural=(n,a,b,c)=>{const m=n%100,k=n%10;return n+' '+((m>10&&m<20)?c:k===1?a:(k>=2&&k<=4)?b:c)};
@@ -710,7 +731,9 @@ const ShopItems=[
   {id:'auto',name:'Авто-ход',desc:'Сам делает сильнейший ход в позиции.',price:40,
    icon:`<svg viewBox="0 0 48 48"><path d="M27 3L10 27h12l-3 18 19-26H26z" fill="#ffd23f" stroke="#1b1340" stroke-width="3" stroke-linejoin="round"/></svg>`},
   {id:'undo',name:'Отмена хода',desc:'Откатывает твой ход и ответ бота.',price:30,
-   icon:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#a259ff" stroke="#1b1340" stroke-width="3"/><path d="M16 22h14a7 7 0 010 14h-6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M20 12l-9 10 9 10z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`}
+   icon:`<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#a259ff" stroke="#1b1340" stroke-width="3"/><path d="M16 22h14a7 7 0 010 14h-6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M20 12l-9 10 9 10z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>`},
+  {id:'lightning',name:'Молния',desc:'Выбери две свои шашки через клетку: они ударят молниями, а шашка соперника между ними сгорит.',price:60,
+   icon:`<svg viewBox="0 0 48 48"><path d="M14 31a7 7 0 01-1-13.9A10 10 0 0132 13a8 8 0 014 18z" fill="#c9d4ff" stroke="#1b1340" stroke-width="3" stroke-linejoin="round"/><path d="M27 21l-9 12h7l-3 12 13-16h-8l4-8z" fill="#ffd23f" stroke="#1b1340" stroke-width="2.6" stroke-linejoin="round"/></svg>`}
 ];
 
 /* ============================================================================
@@ -751,7 +774,9 @@ const Api={
     const safe=nick.trim().toLowerCase().replace(/[^a-z0-9]/g,ch=>'_'+ch.codePointAt(0).toString(36).padStart(4,'0'));
     return safe+'@roundbattles.game';
   },
-  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked,club_id,club_desc,club_role,likes,liked_by,banner_id,custom_emoji,title_id,toys,has_event_pin'},
+  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked,club_id,club_desc,club_role,likes,liked_by,banner_id,custom_emoji,title_id,toys,has_event_pin,boosters,titles'},
+  // публичные колонки (рейтинг, участники клуба): без монет и без личных бустеров/титулов
+  pubCols(){return this.cols().replace(',coins','').replace(',boosters','').replace(',titles','')},
   // kind: 'net' — нет связи (можно повторить позже), 'db' — база отклонила запрос (права, колонка, ограничение)
   err(e){
     const x=this._err(e);
@@ -956,7 +981,7 @@ const Api={
   },
   async clubMembers(name){
     if(!this.online)return this.localClubRows().filter(r=>r.club_id===name).sort((a,b)=>(ROLE_PR[a.club_role]??5)-(ROLE_PR[b.club_role]??5)||(b.score|0)-(a.score|0));
-    const r=await this.sb.from('profiles').select(this.cols().replace(',coins','')).eq('club_id',name).not('is_blocked','is',true).order('score',{ascending:false}).limit(100);
+    const r=await this.sb.from('profiles').select(this.pubCols()).eq('club_id',name).not('is_blocked','is',true).order('score',{ascending:false}).limit(100);
     if(r.error)throw this.err(r.error);
     return (r.data||[]).slice().sort((a,b)=>(ROLE_PR[a.club_role]??5)-(ROLE_PR[b.club_role]??5)||(b.score|0)-(a.score|0));
   },
@@ -985,7 +1010,7 @@ const Api={
       const idx=rows.findIndex(x=>x.id===uid);
       return{rows:rows.slice(0,50),myRank:idx>=0?idx+1:null};
     }
-    const r=await this.tolerant(()=>this.sb.from('profiles').select(this.cols().replace(',coins','')).not('is_blocked','is',true).order(field,{ascending:false,nullsFirst:false}).order('nickname',{ascending:true}).limit(50));
+    const r=await this.tolerant(()=>this.sb.from('profiles').select(this.pubCols()).not('is_blocked','is',true).order(field,{ascending:false,nullsFirst:false}).order('nickname',{ascending:true}).limit(50));
     if(r.error)throw this.err(r.error);
     const rows=(r.data||[]).filter(x=>x.is_blocked!==true);let myRank=null;const idx=rows.findIndex(x=>x.id===uid);
     if(idx>=0)myRank=idx+1;
@@ -999,7 +1024,7 @@ const Api={
    ============================================================================ */
 const Store={
   uid:null,p:null,prog:null,
-  defaults(){return{boosters:{hint:1,auto:1,undo:1},icons:[null,null,null],pins:['brain',null]}},
+  defaults(){return{icons:[null,null,null],pins:['brain',null]}},
   key(){return 'rb.progress.'+this.uid},
   setUser(profile){
     this.uid=profile.id;
@@ -1008,23 +1033,36 @@ const Store={
       verified:profile.is_verified===true,bio:cleanBio(profile.bio),
       custom_emoji:profile.custom_emoji||'',club_id:profile.club_id||'',club_role:profile.club_id&&ROLES[profile.club_role]?profile.club_role:'',club_desc:profile.club_desc||'',likes:profile.likes|0,
       banner_id:profile.banner_id==='neon'?'neon':'default',title_id:TITLES[profile.title_id]?profile.title_id:'',
-      toys:profile.toys|0,has_event_pin:profile.has_event_pin===true
+      toys:profile.toys|0,has_event_pin:profile.has_event_pin===true,
+      boosters:normBoosters(profile.boosters),titles:normTitles(profile.titles)
     };
+    if(this.p.title_id&&!this.p.titles.includes(this.p.title_id))this.p.titles.push(this.p.title_id);   // надетый титул считается купленным
+    let loc=null;try{loc=JSON.parse(localStorage.getItem(this.key()))}catch(e){}
+    // Один раз переносим старые бустеры и титулы из localStorage в базу (берём большее значение — ничего не теряется)
+    const mig={};
+    if(loc&&!loc.migrated){
+      if(loc.boosters&&typeof loc.boosters==='object'){
+        const lb=normBoosters(loc.boosters);let ch=false;
+        BOOSTER_IDS.forEach(k=>{if(lb[k]>this.p.boosters[k]){this.p.boosters[k]=lb[k];ch=true}});
+        if(ch)mig.boosters=Object.assign({},this.p.boosters);
+      }
+      if(Array.isArray(loc.titles)){
+        const add=normTitles(loc.titles).filter(id=>!this.p.titles.includes(id));
+        if(add.length){this.p.titles.push(...add);mig.titles=[...this.p.titles]}
+      }
+    }
+    if(Object.keys(mig).length)Sync.queue(mig);
     // Несохранённые изменения с прошлого раза (не было связи) — применяем и отправляем заново
     try{const un=JSON.parse(localStorage.getItem('rb.unsynced.'+this.uid)||'null');if(un)this.applyUnsynced(un)}catch(e){}
-    let loc=null;try{loc=JSON.parse(localStorage.getItem(this.key()))}catch(e){}
     const sc=profile.showcase||{};
     const d=this.defaults();
     const prog=Object.assign(d,loc||{});
-    prog.boosters=Object.assign(this.defaults().boosters,prog.boosters||{});
+    delete prog.boosters;delete prog.titles;prog.migrated=true;      // теперь они живут только в базе
     // Витрина: если в базе она уже записана — база главнее (одна и та же на всех устройствах и после перезапуска)
     const serverSet=Array.isArray(sc.icons)||Array.isArray(sc.pins);
     if(serverSet){prog.icons=sc.icons||prog.icons;prog.pins=sc.pins||prog.pins}
     prog.icons=[0,1,2].map(i=>(prog.icons||[])[i]&&IconsLibrary.get(prog.icons[i])?prog.icons[i]:null);
     prog.pins=[0,1].map(i=>(prog.pins||[])[i]&&PinsLibrary.get(prog.pins[i])?prog.pins[i]:null);
-    // Купленные титулы помним локально; активный титул из базы всегда считается купленным
-    prog.titles=Array.isArray(prog.titles)?prog.titles.filter(id=>TITLES[id]):[];
-    if(this.p.title_id&&!prog.titles.includes(this.p.title_id))prog.titles.push(this.p.title_id);
     if(this.p.custom_emoji)prog.has_custom=true;
     this.prog=prog;this.saveLocal();
     // В базе витрина ещё пустая ({}) — отправляем локальную, чтобы её увидели другие игроки
@@ -1036,6 +1074,8 @@ const Store={
     if(typeof un.emoji==='string'&&Emoji.last(un.emoji)){p.emoji=Emoji.last(un.emoji);q.emoji=p.emoji}
     if(typeof un.custom_emoji==='string'){const e=un.custom_emoji?Emoji.last(un.custom_emoji):'';if(e!==null){p.custom_emoji=e;q.custom_emoji=e}}
     if(typeof un.title_id==='string'&&(un.title_id===''||TITLES[un.title_id])){p.title_id=un.title_id;q.title_id=un.title_id}
+    if(Array.isArray(un.titles)){p.titles=normTitles(un.titles);if(p.title_id&&!p.titles.includes(p.title_id))p.titles.push(p.title_id);q.titles=[...p.titles]}
+    if(un.boosters&&typeof un.boosters==='object'){p.boosters=normBoosters(un.boosters);q.boosters=Object.assign({},p.boosters)}
     if(un.banner_id==='neon'||un.banner_id==='default'){p.banner_id=un.banner_id;q.banner_id=un.banner_id}
     if(typeof un.club_id==='string'){p.club_id=un.club_id.slice(0,16);q.club_id=p.club_id}
     if(typeof un.club_role==='string'&&(un.club_role===''||ROLES[un.club_role])){p.club_role=un.club_role;q.club_role=p.club_role}
@@ -1067,8 +1107,8 @@ const Store={
   patch(extra){Sync.queue(Object.assign({emoji:this.p.emoji,score:this.p.score,coins:this.p.coins,toys:this.p.toys},extra||{}))},
   pushShowcase(){this.saveLocal();Sync.queue({showcase:this.showcase()});return Sync.flush()}
 };
-const FIELD_NAMES={bio:'описание',emoji:'смайлик',score:'оценки',coins:'монеты',showcase:'витрина',toys:'игрушки',nickname:'ник',club_id:'клуб',club_role:'должность в клубе',club_desc:'описание клуба',banner_id:'фон',custom_emoji:'свой смайлик',title_id:'титул'};
-const UNSYNC_KEYS=['bio','emoji','custom_emoji','title_id','banner_id','club_id','club_role','club_desc','nickname'];
+const FIELD_NAMES={bio:'описание',emoji:'смайлик',score:'оценки',coins:'монеты',showcase:'витрина',toys:'игрушки',boosters:'бустеры',titles:'титулы',nickname:'ник',club_id:'клуб',club_role:'должность в клубе',club_desc:'описание клуба',banner_id:'фон',custom_emoji:'свой смайлик',title_id:'титул'};
+const UNSYNC_KEYS=['bio','emoji','custom_emoji','title_id','banner_id','club_id','club_role','club_desc','nickname','boosters','titles'];
 const Sync={
   pending:{},pendingUid:null,timer:null,warned:false,
   queue(patch){
@@ -1323,7 +1363,7 @@ const Game={
     $('#g-me').classList.toggle('turn',this.s.turn===1&&!this.s.over);$('#g-bot').classList.toggle('turn',this.s.turn===-1&&!this.s.over)},
   paint(){
     const s=this.s;this.cells.forEach(c=>c.className='cell '+(c.dataset.r%2!=c.dataset.c%2?'d':'l'));
-    this.pm.forEach(el=>el.classList.remove('sel'));
+    this.pm.forEach(el=>el.classList.remove('sel','lt'));
     const at=(r,c)=>this.cells[r*8+c];
     if(s.lastMove){at(s.lastMove.from[0],s.lastMove.from[1]).classList.add('last');const l=s.lastMove.path[s.lastMove.path.length-1];at(l[0],l[1]).classList.add('last')}
     if(s.sel&&s.turn===1){
@@ -1331,6 +1371,12 @@ const Game={
       const el=this.pm.get(vp[0]*8+vp[1]);el&&el.classList.add('sel');
       const seen=new Set();
       s.cands.forEach(m=>{const q=m.path[s.k];const key=q[0]*8+q[1];if(seen.has(key))return;seen.add(key);at(q[0],q[1]).classList.add('mv');if(m.capture)at(q[0],q[1]).classList.add('cap')});
+    }
+    if(s.lightning&&s.turn===1){
+      const L=s.lightning,ok=new Set();
+      this.lightPairs().forEach(p=>{ok.add(p.a[0]*8+p.a[1]);ok.add(p.b[0]*8+p.b[1])});
+      ok.forEach(i=>{const el=this.pm.get(i);if(el)el.classList.add('lt')});
+      if(L.first){const el=this.pm.get(L.first[0]*8+L.first[1]);at(L.first[0],L.first[1]).classList.add('sel');if(el){el.classList.remove('lt');el.classList.add('sel')}}
     }
     const ov=$('#ov');ov.innerHTML='';
     if(s.hint){
@@ -1345,6 +1391,7 @@ const Game={
   clearSel(){const s=this.s;s.sel=null;s.cands=[];s.k=0;s.vpos=null},
   onCell(r,c){
     const s=this.s;if(!s||s.busy||s.turn!==1||s.over)return;
+    if(s.lightning){this.lightningPick(r,c);return}
     if(s.hint){s.hint=null}
     if(s.k>0){this.choose(r,c);return}              // идёт серия взятий — только продолжение
     const p=s.board[r*8+c];
@@ -1432,15 +1479,97 @@ const Game={
   },
   /* бустеры */
   drawBoost(){
-    const b=Store.prog.boosters,box=$('#g-boost');box.innerHTML='';
+    const b=Store.p.boosters,box=$('#g-boost');box.innerHTML='';
     ShopItems.forEach(it=>{const n=b[it.id]||0;const el=document.createElement('button');el.className='bst'+(n?'':' zero');
       el.innerHTML=`${it.icon}<span>${it.name}</span><i class="cnt">${n}</i>`;el.onclick=()=>this.useBooster(it.id);box.appendChild(el)});
   },
-  consume(id){Store.prog.boosters[id]--;Store.saveLocal();this.drawBoost()},
+  // бустер списывается и сразу уходит в базу: Store.patch({boosters})
+  consume(id){const b=Store.p.boosters;b[id]=Math.max(0,(b[id]|0)-1);Store.patch({boosters:Object.assign({},b)});this.drawBoost()},
+  /* ---- Молния: две свои шашки через клетку по прямой; шашка соперника между ними сгорает ---- */
+  lightCheck(a,b){
+    const s=this.s;if(!a||!b)return null;
+    const inb=q=>q[0]>=0&&q[0]<8&&q[1]>=0&&q[1]<8;
+    if(!inb(a)||!inb(b))return null;                                       // за пределами доски
+    if(!(s.board[a[0]*8+a[1]]>0)||!(s.board[b[0]*8+b[1]]>0))return null;   // обе шашки — свои
+    const dr=b[0]-a[0],dc=b[1]-a[1],ar=Math.abs(dr),ac=Math.abs(dc);
+    if(!((ar===2&&(dc===0||ac===2))||(dr===0&&ac===2)))return null;      // горизонталь, вертикаль или диагональ, ровно 2 клетки
+    const m=[a[0]+dr/2,a[1]+dc/2];
+    if(s.board[m[0]*8+m[1]]>0)return null;                               // посередине — пусто или шашка соперника
+    return{a,b,mid:m};
+  },
+  lightPairs(){
+    const out=[];
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+      if(this.s.board[r*8+c]<=0)continue;
+      for(const [dr,dc] of [[0,2],[2,0],[2,2],[2,-2]]){
+        const p=this.lightCheck([r,c],[r+dr,c+dc]);if(p)out.push(p);
+      }
+    }
+    return out;
+  },
+  lightningStart(){
+    const s=this.s;
+    if(!this.lightPairs().length){UI.toast('Нет двух твоих шашек через клетку по прямой');return}
+    s.hint=null;this.clearSel();s.lightning={first:null};
+    this.setStatus('Молния: выбери две свои шашки');this.paint();
+  },
+  lightningCancel(){
+    const s=this.s;s.lightning=null;this.paint();
+    const cap=!!(s.legal[0]&&s.legal[0].capture);this.setStatus(cap?'Бей обязательно!':'Твой ход',cap);
+  },
+  lightningFail(){
+    const L=this.s.lightning;if(L)L.first=null;
+    UI.toast('Выбери две свои шашки на расстоянии 2 клетки по прямой');this.paint();
+  },
+  lightningPick(r,c){
+    const s=this.s,L=s.lightning;if(!L||s.busy)return;
+    if(!L.first){
+      if(s.board[r*8+c]>0){L.first=[r,c];this.paint()}else this.lightningFail();
+      return;
+    }
+    if(L.first[0]===r&&L.first[1]===c){L.first=null;this.paint();return}   // повторный клик — снять выбор
+    const pair=this.lightCheck(L.first,[r,c]);
+    if(!pair){this.lightningFail();return}
+    this.lightningFire(pair);
+  },
+  boltSVG(a,b,victim,f){
+    const x1=a[1]+.5,y1=a[0]+.5,x2=b[1]+.5,y2=b[0]+.5;
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+    const zig=(sx,sy,ex,ey)=>{let d=`M${sx} ${sy}`;const n=7;
+      for(let i=1;i<n;i++){const t=i/n,o=(Math.random()-.5)*.44;d+=` L${(sx+(ex-sx)*t+nx*o).toFixed(3)} ${(sy+(ey-sy)*t+ny*o).toFixed(3)}`}
+      return d+` L${ex} ${ey}`};
+    const paths=[zig(x1,y1,x2,y2),zig(x2,y2,x1,y1)];             // две молнии навстречу друг другу
+    const mx=(x1+x2)/2,my=(y1+y2)/2;
+    return `<defs><filter id="fBolt" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".09" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <circle cx="${x1}" cy="${y1}" r=".5" fill="#9be7ff" opacity=".4"/><circle cx="${x2}" cy="${y2}" r=".5" fill="#9be7ff" opacity=".4"/>
+      ${victim?`<circle cx="${mx}" cy="${my}" r="${(.35+(f%3)*.08).toFixed(2)}" fill="#ffb347" opacity=".7"/>`:''}
+      <g filter="url(#fBolt)" opacity="${f%2?.85:1}">${paths.map(d=>`<path class="bolt" d="${d}" stroke="#52c8ff" stroke-width=".2"/><path class="bolt" d="${d}" stroke="#fff" stroke-width=".07"/>`).join('')}</g>`;
+  },
+  async lightningFire({a,b,mid}){
+    const s=this.s;s.busy=true;s.lightning=null;
+    const mi=mid[0]*8+mid[1],victim=s.board[mi]<0;
+    this.consume('lightning');
+    if(victim){s.board[mi]=0;s.quiet=0;s.pos.clear()}            // сгоревшая шашка — как взятие
+    this.paint();
+    this.setStatus('Молния!');
+    const ea=this.pm.get(a[0]*8+a[1]),eb=this.pm.get(b[0]*8+b[1]);
+    [ea,eb].forEach(e=>{if(e){e.classList.remove('zap');void e.offsetWidth;e.classList.add('zap')}});
+    const ov=$('#ov');let f=0;const draw=()=>{ov.innerHTML=this.boltSVG(a,b,victim,f++)};
+    draw();const iv=setInterval(draw,90);
+    if(victim)setTimeout(()=>{const ce=this.pm.get(mi);if(ce){this.pm.delete(mi);ce.classList.add('burn');setTimeout(()=>ce.remove(),560)}},220);
+    await sleep(520);clearInterval(iv);ov.innerHTML='';
+    [ea,eb].forEach(e=>e&&e.classList.remove('zap'));
+    if(victim)await sleep(300);
+    if(s.over||this.s!==s)return;
+    this.counts();
+    if(Rules.count(s.board).b===0){this.finish('win');return}
+    this.beginTurn();
+  },
   useBooster(id){
     const s=this.s;if(!s||s.over)return;
+    if(s.lightning){this.lightningCancel();if(id==='lightning')return}     // повторное нажатие на «Молнию» отменяет выбор
     if(s.turn!==1||s.busy){UI.toast('Дождись своего хода');return}
-    if(!(Store.prog.boosters[id]>0)){UI.toast('Нет бустера — купи в магазине');return}
+    if(!(Store.p.boosters[id]>0)){UI.toast('Нет бустера — купи в магазине');return}
     if(s.k>0){UI.toast('Сначала закончи взятие');return}
     if(id==='hint'){
       const mv=Rules.best(s.board,1,{depth:6,ms:500});if(!mv)return;
@@ -1453,6 +1582,8 @@ const Game={
       this.consume('undo');
       const h=s.history.pop();s.board=h.board;s.quiet=h.quiet;s.pos=h.pos;s.lastMove=h.lastMove;s.turn=1;s.hint=null;this.clearSel();
       this.syncPieces();this.counts();this.beginTurn();
+    }else if(id==='lightning'){
+      this.lightningStart();
     }
   },
   exit(){
@@ -1607,7 +1738,7 @@ const Leaders={
 const Shop={
   busy:false,
   render(){
-    const d=Store.p,b=Store.prog.boosters;$('#sh-coins').innerHTML=withNum(Icons.coin,d.coins);
+    const d=Store.p,b=d.boosters;$('#sh-coins').innerHTML=withNum(Icons.coin,d.coins);
     const list=$('#sh-list');list.innerHTML=`<div class="sub">Победа: +50 монет, ничья: +15</div><div class="shsec t">Бустеры</div>`;
     ShopItems.forEach(it=>{
       const c=document.createElement('div');c.className='shopcard';c.id='shop-'+it.id;
@@ -1633,17 +1764,17 @@ const Shop={
     list.appendChild(tc);
     const tg=tc.querySelector('#tg');
     Object.keys(TITLES).forEach(id=>{
-      const owned=Store.prog.titles.includes(id),on=d.title_id===id;
+      const owned=d.titles.includes(id),on=d.title_id===id;
       const b2=document.createElement('button');b2.className='tbuy'+(on?' on':'');b2.dataset.t=id;
       b2.innerHTML=`${titleHTML(id)}<span class="pr">${on?'Надет':owned?'Надеть':Icons.coin+PRICES.title}</span>`;
       b2.disabled=!owned&&d.coins<PRICES.title;
       b2.onclick=()=>this.title(id);tg.appendChild(b2);
     });
   },
-  buy(it){
+  async buy(it){
     const d=Store.p;if(d.coins<it.price){UI.toast('Не хватает монет');return}
-    d.coins-=it.price;Store.prog.boosters[it.id]=(Store.prog.boosters[it.id]||0)+1;Store.saveLocal();Store.patch();this.render();
-    $('#shop-'+it.id).classList.add('flash');UI.toast('Куплено: '+it.name);
+    const nb=Object.assign({},d.boosters,{[it.id]:(d.boosters[it.id]|0)+1});
+    if(await this.tx(it.price,{boosters:nb},'Куплено: '+it.name)){const c=$('#shop-'+it.id);c&&c.classList.add('flash')}
   },
   // Атомарная покупка: сначала досылаем накопленное, потом пишем монеты и покупку одним запросом.
   // Локальное состояние меняется только после успеха — при ошибке монеты не теряются.
@@ -1657,7 +1788,6 @@ const Shop={
       const patch=Object.assign({coins:p.coins-price},changes);
       await Api.update(Store.uid,patch);
       Object.assign(p,patch);
-      if('title_id' in changes&&changes.title_id&&!Store.prog.titles.includes(changes.title_id))Store.prog.titles.push(changes.title_id);
       Store.saveLocal();
       if(msg)UI.toast(msg);
       return true;
@@ -1711,13 +1841,13 @@ const Shop={
     };
   },
   async title(id){
-    const p=Store.p,owned=Store.prog.titles.includes(id);
+    const p=Store.p,owned=p.titles.includes(id);
     if(p.title_id===id)return;
     if(owned){
       Store.p.title_id=id;Store.saveLocal();Store.patch({title_id:id});Sync.flush();this.render();UI.toast('Титул надет');return;
     }
     if(p.coins<PRICES.title){UI.toast('Не хватает монет');return}
-    await this.tx(PRICES.title,{title_id:id},'Титул «'+TITLES[id]+'» куплен!');
+    await this.tx(PRICES.title,{title_id:id,titles:[...p.titles,id]},'Титул «'+TITLES[id]+'» куплен!');
   }
 };
 
@@ -1887,7 +2017,7 @@ const Profile={
     const bioText=this.draft!=null?this.draft:p.bio;
     const neon=p.banner_id==='neon';
     $('#s-profile').classList.toggle('neonbg',neon);$('#pf-bg').innerHTML=neon?neonSVG():'';
-    const myTitles=pr.titles.length?`<div class="card"><div class="sub" style="margin-top:0">Мои титулы</div><div class="trow"><button data-t="" class="${p.title_id?'':'on'}">Без титула</button>${pr.titles.map(id=>`<button data-t="${id}" class="${p.title_id===id?'on':''}">${titleHTML(id)}</button>`).join('')}</div></div>`:'';
+    const myTitles=p.titles.length?`<div class="card"><div class="sub" style="margin-top:0">Мои титулы</div><div class="trow"><button data-t="" class="${p.title_id?'':'on'}">Без титула</button>${p.titles.map(id=>`<button data-t="${id}" class="${p.title_id===id?'on':''}">${titleHTML(id)}</button>`).join('')}</div></div>`:'';
     $('#pf-box').innerHTML=`<div class="pf-top">${UI.chip(emo(p),150,'float')}</div><div class="pf-name">${nameHTML(p.nickname,p.verified,p.has_event_pin)}</div>
     ${metaHTML(p,'c')}
     <div class="stats"><div class="chip">${Icons.star}<span>${p.score}</span></div><div class="chip">${Icons.coin}<span>${p.coins}</span></div></div>
