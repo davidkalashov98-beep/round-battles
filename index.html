@@ -271,6 +271,15 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 .piece.burn{animation:burn .55s ease forwards;z-index:1}
 @keyframes burn{0%{filter:none}30%{filter:brightness(3) sepia(1) saturate(5) hue-rotate(-25deg)}100%{filter:brightness(.15);opacity:0;transform:scale(.3) rotate(25deg)}}
 .ov .bolt{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sndwrap{position:absolute;right:12px;top:6px;display:flex;gap:8px;z-index:6}
+.sndbtn{position:relative;width:42px;height:42px;border-radius:50%;border:3px solid var(--ink);background:#3b8bff;box-shadow:0 4px 0 #1d4fb8,0 6px 0 var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.sndbtn svg{width:24px;height:24px}.sndbtn .slash{position:absolute;left:50%;top:50%;margin:-12px 0 0 -12px}
+.sndbtn:active{transform:translateY(3px)}
+.sndbtn.off{background:#8b8ba8;box-shadow:0 4px 0 #5a5a78,0 6px 0 var(--ink)}
+.swrow{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;cursor:pointer;font-size:19px;text-shadow:var(--ts)}
+.sw{width:54px;height:30px;border-radius:15px;border:3px solid var(--ink);background:#8b8ba8;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .2s}
+.swrow.on .sw{background:#3ed36b}.swrow.on .sw::after{left:26px}
 .blocked{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;position:relative;z-index:2}
 .blocked h2{font-size:34px;text-shadow:var(--ts)}
 .blocked p{font-size:21px;line-height:1.25;text-shadow:var(--ts)}
@@ -368,6 +377,7 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
   <div style="padding-top:6px;position:relative;z-index:2"><div class="logo sm"><b>ROUND</b><b>BATTLES</b></div></div>
   <div class="hero" id="lb-hero">
     <div class="floor"></div>
+    <div class="sndwrap" id="lb-snd"><button class="sndbtn" data-snd="music" aria-label="Музыка"></button><button class="sndbtn" data-snd="sfx" aria-label="Звуки"></button></div>
     <div class="treewrap" id="lb-tree"></div>
     <div id="lb-chip"></div>
     <div class="plate" id="lb-plate"></div>
@@ -492,6 +502,8 @@ Object.assign(Icons,{
   shield:`<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="#3b8bff" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 2l8 3v6c0 5-3.4 9-8 11z" fill="#1d4fb8" opacity=".45"/><path d="M12 7l1.6 3.2 3.4.5-2.5 2.4.6 3.4-3.1-1.7-3.1 1.7.6-3.4-2.5-2.4 3.4-.5z" fill="#ffd23f"/></svg>`,
   heart:`<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z" fill="#ff4d6d" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 8.8c.4-1 1.2-1.6 2.2-1.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".85"/></svg>`,
   snow:`<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Новогодний пин"><g stroke="#8fe3ff" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10"/></g><g stroke="#8fe3ff" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M9 4l3 2.6L15 4M9 20l3-2.6L15 20M3 10.5l3.8-.2L7.8 7M21 13.5l-3.8.2-1-3.3M3 13.5l3.8.2 1 3.3M21 10.5l-3.8-.2L16.2 7"/></g><circle cx="12" cy="12" r="2.2" fill="#fff" stroke="#4fb6e6" stroke-width="1.2"/></svg>`,
+  music:`<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12" fill="none" stroke="#1b1340" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 18V6l10-2v12" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3.2" fill="#fff" stroke="#1b1340" stroke-width="1.8"/><circle cx="16.5" cy="16" r="3.2" fill="#fff" stroke="#1b1340" stroke-width="1.8"/></svg>`,
+  speaker:`<svg viewBox="0 0 24 24"><path d="M3.5 9.5h4l5-4v13l-5-4h-4z" fill="#fff" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9c1.7 1.7 1.7 4.3 0 6M18 6.5c3.2 3.2 3.2 8.8 0 12" fill="none" stroke="#1b1340" stroke-width="4.4" stroke-linecap="round"/><path d="M15.5 9c1.7 1.7 1.7 4.3 0 6M18 6.5c3.2 3.2 3.2 8.8 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`,
   club:`<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.6" fill="#fff" stroke="#1b1340" stroke-width="1.8"/><circle cx="17" cy="9" r="3" fill="#ffe08a" stroke="#1b1340" stroke-width="1.8"/><path d="M1.8 20c.4-4 3-6 6.2-6s5.8 2 6.2 6z" fill="#fff" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 14.4c.7-.3 1.4-.4 2-.4 2.8 0 4.7 1.8 5.1 5h-5.4" fill="#ffe08a" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
   toy:`<svg viewBox="0 0 24 24"><rect x="9.5" y="1.5" width="5" height="4" rx="1" fill="#d98e00" stroke="#1b1340" stroke-width="1.4"/><circle cx="12" cy="14" r="8.5" fill="#ff4d5e" stroke="#1b1340" stroke-width="1.8"/><path d="M6.5 12.5q5.5-3 11 0" stroke="#ffd23f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 9.8q1.2-1.6 3-2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/></svg>`
 });
@@ -1420,13 +1432,14 @@ const Game={
   // анимация одного шага: перемещение + снятие побитой шашки
   async stepVisual(a,b,side){
     const s=this.s;const el=this.pm.get(a[0]*8+a[1]);
+    Snd.move();
     if(!el){await sleep(260);return}
     const dr=Math.sign(b[0]-a[0]),dc=Math.sign(b[1]-a[1]);let capKey=-1;
     let r=a[0]+dr,c=a[1]+dc;
     while(r!==b[0]||c!==b[1]){const q=s.board[r*8+c];if(q&&Math.sign(q)===-side){capKey=r*8+c;break}r+=dr;c+=dc}
     this.pm.delete(a[0]*8+a[1]);this.pm.set(b[0]*8+b[1],el);
     el.style.left=b[1]*12.5+'%';el.style.top=b[0]*12.5+'%';
-    if(capKey>=0){const ce=this.pm.get(capKey);this.pm.delete(capKey);if(ce)setTimeout(()=>{ce.classList.add('dying');setTimeout(()=>ce.remove(),360)},Math.max(90,Math.abs(b[0]-a[0])*50))}
+    if(capKey>=0){const ce=this.pm.get(capKey);this.pm.delete(capKey);setTimeout(()=>Snd.capture(),Math.max(90,Math.abs(b[0]-a[0])*50));if(ce)setTimeout(()=>{ce.classList.add('dying');setTimeout(()=>ce.remove(),360)},Math.max(90,Math.abs(b[0]-a[0])*50))}
     await sleep(270);
   },
   async playMove(mv,side){
@@ -1555,8 +1568,8 @@ const Game={
     const ea=this.pm.get(a[0]*8+a[1]),eb=this.pm.get(b[0]*8+b[1]);
     [ea,eb].forEach(e=>{if(e){e.classList.remove('zap');void e.offsetWidth;e.classList.add('zap')}});
     const ov=$('#ov');let f=0;const draw=()=>{ov.innerHTML=this.boltSVG(a,b,victim,f++)};
-    draw();const iv=setInterval(draw,90);
-    if(victim)setTimeout(()=>{const ce=this.pm.get(mi);if(ce){this.pm.delete(mi);ce.classList.add('burn');setTimeout(()=>ce.remove(),560)}},220);
+    draw();Snd.zap();const iv=setInterval(draw,90);
+    if(victim)setTimeout(()=>{Snd.capture();const ce=this.pm.get(mi);if(ce){this.pm.delete(mi);ce.classList.add('burn');setTimeout(()=>ce.remove(),560)}},220);
     await sleep(520);clearInterval(iv);ov.innerHTML='';
     [ea,eb].forEach(e=>e&&e.classList.remove('zap'));
     if(victim)await sleep(300);
@@ -1598,7 +1611,7 @@ const Game={
     Store.patch();
     Sync.flush().then(()=>{if(result==='win'){Leaders.get(true,'score').catch(()=>{});Leaders.get(true,'toys').catch(()=>{})}});
     await sleep(result==='lose'?500:700);
-    if(result==='win')Confetti.run();
+    if(result==='win'){Confetti.run();Snd.win()}else if(result==='lose')Snd.lose();else Snd.draw();
     const m=UI.modal(`<h2>${R.title}</h2><div class="bounce" style="display:flex;justify-content:center;margin-bottom:6px">${UI.chip(result==='lose'?'😢':result==='draw'?'🤝':emo(Store.p),130)}</div>
       <div class="rewrow"><div class="chip pop" style="animation-delay:.2s">${Icons.star}<span>+${R.score}</span></div><div class="chip pop" style="animation-delay:.45s">${Icons.coin}<span>+${R.coins}</span></div>${result==='win'?`<div class="chip pop" style="animation-delay:.7s">${Icons.toy}<span>+1</span></div>`:''}</div>
       ${result==='win'?'<p>Отличная партия!</p>':result==='draw'?'<p>Бой был жарким.</p>':'<p>В следующий раз получится!</p>'}
@@ -2030,6 +2043,9 @@ const Profile={
     <div class="card"><div class="sub" style="margin-top:0">О себе</div>
       <textarea id="pf-bio" class="input2 ta" maxlength="${BIO_MAX}" placeholder="Расскажи о себе (до ${BIO_MAX} символов)">${esc(bioText)}</textarea>
       <div class="bio-row"><span class="cnt" id="pf-bio-c"></span><button class="btn green mini" id="pf-bio-save" style="margin:0">Сохранить</button></div></div>
+    <div class="card"><div class="sub" style="margin-top:0">Звук</div>
+      <div class="swrow" data-snd="music"><span>Музыка</span><i class="sw"></i></div>
+      <div class="swrow" data-snd="sfx"><span>Звуковые эффекты</span><i class="sw"></i></div></div>
     <div class="card"><div class="sub" style="margin-top:0">Иконки профиля</div><div class="slots" id="pf-icons"></div><div class="sub" style="margin-top:12px">Пины</div><div class="slots" id="pf-pins"></div></div>
     <div style="text-align:center"><button class="btn red mini" id="pf-out">${Icons.logout}Выйти из аккаунта</button></div>`;
     const ic=$('#pf-icons'),pn=$('#pf-pins');
@@ -2049,6 +2065,7 @@ const Profile={
     $$('#pf-box .trow button').forEach(b=>b.onclick=()=>{
       const id=b.dataset.t;Store.p.title_id=id;Store.saveLocal();Store.patch({title_id:id});Sync.flush();this.render();
     });
+    Snd.paint();
     $('#pf-out').onclick=()=>UI.confirm('Выйти из аккаунта?',async()=>{await Sync.flush();await Api.signOut();Store.clear();Boot.toAuth()});
     Store.refreshMeta().then(ch=>{if(ch&&Nav.cur==='profile')this.render()});
   },
@@ -2082,6 +2099,161 @@ const EventsManager={
    Запуск
    ============================================================================ */
 const Views={splash:null,auth:AuthUI,lobby:Lobby,game:Game,shop:Shop,leaders:Leaders,profile:Profile,event:EventsManager,clubs:Clubs};
+/* ============================================================================
+   Звук: фоновая музыка и эффекты, всё синтезируется через Web Audio API (без файлов)
+   Две отдельные шины: музыка (musicBus) и эффекты (sfxBus) — эффекты накладываются поверх музыки
+   ============================================================================ */
+const Snd={
+  ctx:null,master:null,musicBus:null,sfxBus:null,noise:null,
+  st:{music:true,sfx:true},playing:false,timer:null,step:0,nextT:0,
+  BPM:112,
+  load(){try{const o=JSON.parse(localStorage.getItem('rb.audio')||'null');if(o){this.st.music=o.music!==false;this.st.sfx=o.sfx!==false}}catch(e){}},
+  save(){try{localStorage.setItem('rb.audio',JSON.stringify(this.st))}catch(e){}},
+  // AudioContext можно создать только после жеста пользователя (правило браузеров)
+  ensure(){
+    if(this.ctx)return this.ctx;
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+    let c;try{c=new AC()}catch(e){return null}
+    this.ctx=c;
+    const comp=c.createDynamicsCompressor();comp.connect(c.destination);
+    this.master=c.createGain();this.master.gain.value=.9;this.master.connect(comp);
+    this.musicBus=c.createGain();this.musicBus.gain.value=this.st.music?1:0;this.musicBus.connect(this.master);
+    this.sfxBus=c.createGain();this.sfxBus.gain.value=1;this.sfxBus.connect(this.master);
+    const len=c.sampleRate,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;this.noise=buf;
+    return c;
+  },
+  unlock(){
+    const c=this.ensure();if(!c)return;
+    if(c.state==='suspended')c.resume().catch(()=>{});
+    if(this.st.music)this.startMusic();
+  },
+  /* ---------- примитивы ---------- */
+  hz:n=>440*Math.pow(2,(n-69)/12),
+  tone(t,dur,f,o={}){
+    const c=this.ctx,bus=o.bus||this.sfxBus;
+    const osc=c.createOscillator(),g=c.createGain();
+    osc.type=o.type||'square';osc.frequency.setValueAtTime(f,t);
+    if(o.to)osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.to),t+dur);
+    const a=o.attack||.004,v=o.gain==null?.2:o.gain;
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+a);
+    if(o.hold){g.gain.setValueAtTime(v,t+dur*o.hold)}
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    let out=osc;
+    if(o.lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;osc.connect(fl);out=fl}
+    out.connect(g);g.connect(bus);osc.start(t);osc.stop(t+dur+.05);
+  },
+  hit(t,dur,o={}){      // всплеск шума через фильтр
+    const c=this.ctx,bus=o.bus||this.sfxBus;
+    const src=c.createBufferSource(),g=c.createGain(),fl=c.createBiquadFilter();
+    src.buffer=this.noise;src.loop=true;
+    fl.type=o.type||'bandpass';fl.frequency.setValueAtTime(o.f0||1500,t);fl.Q.value=o.q||1;
+    if(o.f1)fl.frequency.exponentialRampToValueAtTime(o.f1,t+dur);
+    const v=o.gain==null?.2:o.gain;
+    g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(v,t+.003);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    src.connect(fl);fl.connect(g);g.connect(bus);src.start(t,Math.random()*.5);src.stop(t+dur+.05);
+  },
+  /* ---------- музыка: мягкий чиптюн, цикл ~17 секунд ---------- */
+  CHORDS:[[60,64,67],[57,60,64],[53,57,60],[55,59,62],[60,64,67],[55,59,62],[57,60,64],[53,57,60]],
+  MELODY:[
+    76,0,79,0,76,0,74,0,   72,0,76,0,81,0,79,0,   77,0,76,0,72,0,74,0,   74,0,79,0,83,0,79,0,
+    79,0,76,0,72,0,76,0,   79,0,74,0,71,0,74,0,   76,0,72,0,69,0,72,0,   72,0,77,0,76,0,72,0],
+  startMusic(){
+    const c=this.ensure();if(!c||this.playing)return;
+    this.playing=true;
+    this.musicBus.gain.cancelScheduledValues(c.currentTime);
+    this.musicBus.gain.setTargetAtTime(1,c.currentTime,.25);
+    this.step=0;this.nextT=c.currentTime+.08;
+    clearInterval(this.timer);this.timer=setInterval(()=>this.pump(),50);
+  },
+  stopMusic(){
+    this.playing=false;clearInterval(this.timer);this.timer=null;
+    if(this.ctx){this.musicBus.gain.cancelScheduledValues(this.ctx.currentTime);this.musicBus.gain.setTargetAtTime(0,this.ctx.currentTime,.06)}
+  },
+  pump(){
+    const c=this.ctx;if(!c||!this.playing||c.state!=='running')return;
+    const sd=60/this.BPM/2;
+    if(this.nextT<c.currentTime-.5)this.nextT=c.currentTime+.05;      // догоняем после паузы вкладки
+    while(this.nextT<c.currentTime+.3){this.note(this.step,this.nextT,sd);this.nextT+=sd;this.step=(this.step+1)%64}
+  },
+  note(i,t,sd){
+    const bar=i>>3,k=i&7,ch=this.CHORDS[bar],B=this.musicBus;
+    if(k===0){       // тихий «пэд» на весь такт
+      ch.forEach(n=>this.tone(t,sd*8,this.hz(n),{type:'sine',gain:.022,attack:.5,bus:B}));
+    }
+    if(k===0||k===4)this.tone(t,sd*1.8,this.hz(ch[0]-24),{type:'triangle',gain:.11,bus:B,attack:.01});          // бас
+    const arp=[0,1,2,1,0,1,2,1][k];
+    this.tone(t,sd*.9,this.hz(ch[arp]+12),{type:'square',gain:.026,bus:B,lp:2200});                         // арпеджио
+    const m=this.MELODY[i];
+    if(m)this.tone(t,sd*2.4,this.hz(m),{type:'triangle',gain:.075,bus:B,attack:.01});                       // мелодия
+    if(k&1)this.hit(t,.04,{type:'highpass',f0:7000,gain:.012,bus:B});                                         // хэт
+  },
+  duck(sec){          // музыка на время тише, чтобы короткая мелодия победы/поражения звучала чисто
+    const c=this.ctx;if(!c||!this.st.music)return;
+    const g=this.musicBus.gain,t=c.currentTime;
+    g.cancelScheduledValues(t);g.setTargetAtTime(.3,t,.05);g.setTargetAtTime(1,t+sec,.4);
+  },
+  /* ---------- эффекты ---------- */
+  fx(fn){
+    if(!this.st.sfx)return;
+    const c=this.ensure();if(!c)return;
+    if(c.state==='suspended'){c.resume().catch(()=>{});}
+    try{fn(c.currentTime+.005)}catch(e){}
+  },
+  click(){this.fx(t=>{this.tone(t,.04,1500,{type:'square',to:900,gain:.05});})},
+  move(){this.fx(t=>{this.tone(t,.09,240,{type:'triangle',to:120,gain:.28});this.hit(t,.035,{type:'highpass',f0:2500,gain:.1})})},
+  capture(){this.fx(t=>{this.hit(t,.16,{f0:2200,f1:500,q:.9,gain:.3});this.tone(t,.18,190,{type:'square',to:55,gain:.2,lp:900})})},
+  win(){this.fx(t=>{this.duck(1.6);[523,659,784,1047].forEach((f,i)=>this.tone(t+i*.11,.2,f,{type:'square',gain:.13,lp:3000}));
+    [523,659,784].forEach(f=>this.tone(t+.46,.7,f,{type:'triangle',gain:.12,attack:.01}));
+    this.tone(t+.46,.7,1047,{type:'square',gain:.07,lp:3000})})},
+  lose(){this.fx(t=>{this.duck(1.8);[[392,0],[370,.26],[330,.52],[262,.78]].forEach(([f,d],i)=>this.tone(t+d,i===3?.8:.3,f,{type:'triangle',to:f*(i===3?.9:.99),gain:.2,attack:.02}))})},
+  draw(){this.fx(t=>{this.duck(1);this.tone(t,.25,523,{type:'triangle',gain:.15});this.tone(t+.25,.45,440,{type:'triangle',gain:.15})})},
+  zap(){this.fx(t=>{
+    this.tone(t,.2,2600,{type:'sawtooth',to:160,gain:.14,lp:3500});                 // разряд
+    this.tone(t,.5,62,{type:'sawtooth',gain:.1,lp:400,hold:.7});                    // гул
+    this.hit(t,.5,{f0:3500,f1:900,q:4,gain:.16});
+    for(let i=0;i<12;i++)this.hit(t+.02+Math.random()*.46,.02,{type:'highpass',f0:2500+Math.random()*3000,gain:.2+Math.random()*.1});   // треск
+    this.tone(t+.04,.35,1400,{type:'square',to:300,gain:.05,lp:2500});
+  })},
+  /* ---------- переключатели ---------- */
+  toggle(k){
+    this.st[k]=!this.st[k];this.save();
+    if(k==='music'){
+      if(this.st.music){this.ensure();this.unlock()}
+      else this.stopMusic();
+    }
+    this.paint();
+    if(k==='sfx'&&this.st.sfx)this.click();
+  },
+  paint(){
+    $$('[data-snd]').forEach(el=>{
+      const k=el.dataset.snd,on=this.st[k];
+      el.classList.toggle('off',!on);el.classList.toggle('on',on);el.setAttribute('aria-pressed',on?'true':'false');
+    });
+    $$('.sndbtn').forEach(el=>el.innerHTML=(el.dataset.snd==='music'?Icons.music:Icons.speaker)+(this.st[el.dataset.snd]?'':'<svg class="slash" viewBox="0 0 24 24"><path d="M4 4l16 16" stroke="#1b1340" stroke-width="5.5" stroke-linecap="round"/><path d="M4 4l16 16" stroke="#ff4d5e" stroke-width="3" stroke-linecap="round"/></svg>'));
+  },
+  init(){
+    this.load();
+    // первый жест пользователя запускает звук; потом слушаем, пока контекст не заработает
+    const wake=()=>{if(this.ctx&&this.ctx.state==='running'&&(this.playing||!this.st.music))return;this.unlock()};
+    ['pointerdown','touchend','keydown','click'].forEach(ev=>document.addEventListener(ev,wake,true));
+    // звук нажатия на кнопки
+    document.addEventListener('click',e=>{
+      const b=e.target.closest&&e.target.closest('button,.btn,.lrow,.slot,.gi,.swrow,.tbuy');
+      if(b&&!b.disabled&&!b.matches('[data-snd="sfx"]'))this.click();
+    },true);
+    // переключатели (кнопки в лобби и строки в профиле)
+    document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-snd]');if(el)this.toggle(el.dataset.snd)});
+    // вкладка скрыта — звук замолкает, вернулись — продолжается
+    document.addEventListener('visibilitychange',()=>{
+      if(!this.ctx)return;
+      if(document.hidden)this.ctx.suspend().catch(()=>{});
+      else if(this.st.music||this.st.sfx)this.ctx.resume().catch(()=>{});
+    });
+    this.paint();
+  }
+};
+
 const Boot={
   // Блокировка проверяется здесь: сюда попадают и автоматический вход (Api.restore), и обычный вход по паролю
   enter(profile){
@@ -2102,7 +2274,7 @@ function fit(){
   st.style.height=h+'px';st.style.left=left+'px';st.style.top=top+'px';st.style.transform=`scale(${sc})`;
 }
 async function init(){
-  fit();addEventListener('resize',fit);
+  fit();addEventListener('resize',fit);Snd.init();
   document.addEventListener('contextmenu',e=>e.preventDefault());
   const set=(s,h)=>$(s).innerHTML=h;
   set('#sh-back',Icons.back);set('#pf-back',Icons.back);set('#ev-back',Icons.back);set('#ld-back',Icons.back);set('#g-exit',Icons.close);set('#ld-ref',Icons.refresh);
@@ -2123,7 +2295,7 @@ async function init(){
   const prof=Api.sdkFailed?null:await Api.restore();
   if(prof)Boot.enter(prof);else Boot.toAuth();
 }
-window.RB={Game,Rules,Store,Api,Leaders};
+window.RB={Game,Rules,Store,Api,Leaders,Snd};
 init();
 </script>
 </body>
