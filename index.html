@@ -280,6 +280,28 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
 .sw{width:54px;height:30px;border-radius:15px;border:3px solid var(--ink);background:#8b8ba8;position:relative;transition:background .2s;flex:none}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--ink);transition:left .2s}
 .swrow.on .sw{background:#3ed36b}.swrow.on .sw::after{left:26px}
+.vb{opacity:1}
+.fr{width:1.05em;height:1.05em;flex:none;display:inline-block;vertical-align:-.17em;margin-left:.25em;filter:drop-shadow(0 2px 0 rgba(27,19,64,.55))}
+.bg-friends{background:linear-gradient(#3ed3a0,#1f8fbf 55%,#3b2a9c)}
+.bg-inbox{background:linear-gradient(#6fa8ff,#7b3cff 55%,#2b1f6e)}
+.sidewrap{position:absolute;left:12px;top:6px;display:flex;gap:8px;z-index:6}
+.cbtn{position:relative;width:42px;height:42px;border-radius:50%;border:3px solid var(--ink);background:#3ed36b;box-shadow:0 4px 0 #1b8f45,0 6px 0 var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.cbtn.mail{background:#ffc82e;box-shadow:0 4px 0 #c78f00,0 6px 0 var(--ink)}
+.cbtn svg{width:24px;height:24px}.cbtn:active{transform:translateY(3px)}
+.bdg{position:absolute;top:-9px;right:-9px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ff3b4e;color:#fff;border:2.5px solid var(--ink);font-style:normal;font-size:13px;line-height:17px;text-align:center;box-sizing:border-box;z-index:2}
+.fstat{display:inline-flex;align-items:center;gap:5px;font-size:13px;text-shadow:var(--ts)}
+.fstat i{width:11px;height:11px;border-radius:50%;background:#8b8ba8;border:2px solid var(--ink);display:inline-block}
+.fstat.on i{background:#3ed36b;box-shadow:0 0 6px #3ed36b}
+.fbtns{display:flex;flex-direction:column;gap:6px;flex:none}.fbtns .btn{margin:0;font-size:14px;padding:4px 10px}
+.inhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.msg{background:#ffffff22;border:3px solid #ffffff44;border-radius:18px;padding:10px 12px;margin-bottom:10px;text-align:left}
+.msg.new{background:#ffc82e33;border-color:#ffc82e}
+.msg .mh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;text-shadow:var(--ts);margin-bottom:6px}
+.msg .mh svg{width:18px;height:18px;vertical-align:-4px;margin-right:5px}
+.msg .mt{font-size:17px;line-height:1.25;white-space:pre-wrap;overflow-wrap:anywhere;text-shadow:var(--ts)}
+.msg .md{font-size:12px;opacity:.85;margin-top:6px;text-shadow:var(--ts)}
+.mst{border:2px solid var(--ink);border-radius:10px;padding:0 8px;line-height:17px;font-size:12px;background:#6b6b8c;white-space:nowrap;text-shadow:none}
+.mst.new{background:#ff3b4e}
 .blocked{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;position:relative;z-index:2}
 .blocked h2{font-size:34px;text-shadow:var(--ts)}
 .blocked p{font-size:21px;line-height:1.25;text-shadow:var(--ts)}
@@ -377,6 +399,7 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
   <div style="padding-top:6px;position:relative;z-index:2"><div class="logo sm"><b>ROUND</b><b>BATTLES</b></div></div>
   <div class="hero" id="lb-hero">
     <div class="floor"></div>
+    <div class="sidewrap" id="lb-side"><button class="cbtn" id="lb-friends" aria-label="Друзья"></button><button class="cbtn mail" id="lb-inbox" aria-label="Входящие"></button></div>
     <div class="sndwrap" id="lb-snd"><button class="sndbtn" data-snd="music" aria-label="Музыка"></button><button class="sndbtn" data-snd="sfx" aria-label="Звуки"></button></div>
     <div class="treewrap" id="lb-tree"></div>
     <div id="lb-chip"></div>
@@ -420,6 +443,18 @@ body{background:radial-gradient(circle at 50% 30%,#2a2160,#0d0b1f)}
   <div class="seg sm" id="ld-tabs"><button data-t="score" class="on">Оценки</button><button data-t="toys">Рейтинг ёлок</button></div>
   <div class="lmeta" id="ld-meta"></div>
   <div class="scroll" id="ld-list"></div>
+</section>
+
+<!-- Друзья -->
+<section class="screen bg-friends" id="s-friends">
+  <div class="hdr"><button class="btn mini dark" id="fr-back" style="margin:0"></button><div class="title t">Друзья</div><div class="sp"></div></div>
+  <div class="scroll" id="fr-box"></div>
+</section>
+
+<!-- Входящие -->
+<section class="screen bg-inbox" id="s-inbox">
+  <div class="hdr"><button class="btn mini dark" id="in-back" style="margin:0"></button><div class="title t">Входящие</div><div class="sp"></div></div>
+  <div class="scroll" id="in-box"></div>
 </section>
 
 <!-- Клубы -->
@@ -492,7 +527,11 @@ const Icons={
   cup:`<svg viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 01-10 0z" fill="#ffd23f" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M7 5H3c0 4 2 6 4 6M17 5h4c0 4-2 6-4 6" fill="none" stroke="#1b1340" stroke-width="1.8" stroke-linecap="round"/><rect x="10.5" y="14.5" width="3" height="4" fill="#d98e00" stroke="#1b1340" stroke-width="1.5"/><rect x="7" y="18.5" width="10" height="3" rx="1.2" fill="#ff9f1c" stroke="#1b1340" stroke-width="1.5"/></svg>`,
   cal:`<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" stroke="#1b1340" stroke-width="1.8"/><path d="M3 9h18V8a3 3 0 00-3-3H6a3 3 0 00-3 3z" fill="#ff4d5e" stroke="#1b1340" stroke-width="1.8"/><path d="M8 3v4M16 3v4" stroke="#1b1340" stroke-width="2" stroke-linecap="round"/><path d="M12 11l1.2 2.4 2.6.3-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.3z" fill="#ffc82e"/></svg>`,
   bubble:`<svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2h-8l-5 4v-4H4a2 2 0 01-2-2V6a2 2 0 012-2z" fill="#fff" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><g fill="#ff5fa2"><circle cx="8" cy="10.5" r="1.6"/><circle cx="12" cy="10.5" r="1.6"/><circle cx="16" cy="10.5" r="1.6"/></g></svg>`,
-  verified:`<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Подтверждённый игрок"><defs><linearGradient id="gVerified" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4cb8ff"/><stop offset="1" stop-color="#1688f0"/></linearGradient></defs><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="url(#gVerified)" stroke="#0b5fb3" stroke-width=".8" stroke-linejoin="round"/><path d="M7.6 12.4l3 3 5.9-6.1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  verified:`<svg class="vb" viewBox="0 0 24 24" role="img" aria-label="Подтверждённый игрок"><path d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z" fill="#0a8cff" stroke="#064d99" stroke-width="1" stroke-linejoin="round" opacity="1"/><path d="M7.6 12.4l3 3 5.9-6.1" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  friend:`<svg class="fr" viewBox="0 0 24 24" role="img" aria-label="Друг"><circle cx="12" cy="12" r="10.5" fill="#25c667" stroke="#0e7a3a" stroke-width="1.4"/><circle cx="12" cy="9" r="3.4" fill="#fff"/><path d="M5.8 18.2c.7-3.2 3.1-4.8 6.2-4.8s5.5 1.6 6.2 4.8c-1.7 1.8-3.8 2.8-6.2 2.8s-4.5-1-6.2-2.8z" fill="#fff"/></svg>`,
+  friends:`<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.6" fill="#fff" stroke="#1b1340" stroke-width="1.8"/><path d="M2.5 20.5c.5-4 3-6 6.5-6s6 2 6.5 6z" fill="#fff" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round"/><path d="M19 14.2s-3.7-2.3-3.7-4.8a2.1 2.1 0 013.7-1.3 2.1 2.1 0 013.7 1.3c0 2.5-3.7 4.8-3.7 4.8z" fill="#ff4d6d" stroke="#1b1340" stroke-width="1.4" stroke-linejoin="round"/></svg>`,
+  mail:`<svg viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" fill="#fff" stroke="#1b1340" stroke-width="1.8"/><path d="M3.5 7.2l8.5 6.3 8.5-6.3" fill="none" stroke="#1b1340" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`,
+
   lock:`<svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#ffc82e" stroke="#1b1340" stroke-width="1.8"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>`,
   refresh:`<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M20 3v6h-6z" fill="#fff"/></svg>`,
   logout:`<svg viewBox="0 0 24 24"><path d="M10 4H5a1 1 0 00-1 1v14a1 1 0 001 1h5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 12h10M16 7l5 5-5 5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`
@@ -508,7 +547,7 @@ Object.assign(Icons,{
   toy:`<svg viewBox="0 0 24 24"><rect x="9.5" y="1.5" width="5" height="4" rx="1" fill="#d98e00" stroke="#1b1340" stroke-width="1.4"/><circle cx="12" cy="14" r="8.5" fill="#ff4d5e" stroke="#1b1340" stroke-width="1.8"/><path d="M6.5 12.5q5.5-3 11 0" stroke="#ffd23f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8 9.8q1.2-1.6 3-2" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/></svg>`
 });
 // ник + значки: синяя галочка (is_verified) и новогодняя снежинка (has_event_pin)
-const nameHTML=(name,verified,pin)=>`<span class="nt">${esc(name)}</span>${verified===true?Icons.verified:''}${pin===true?Icons.snow:''}`;
+const nameHTML=(name,verified,pin,friend)=>`<span class="nt">${esc(name)}</span>${verified===true?Icons.verified:''}${friend===true?Icons.friend:''}${pin===true?Icons.snow:''}`;
 const TITLES={genius:'Умник',winner:'Победитель',best:'Лучший игрок',legend:'Легенда'};
 const ROLES={creator:'Создатель',player:'Игрок',player2:'Игрок ур.2',player3:'Игрок ур.3'};
 const ROLE_PR={creator:0,player2:1,player3:2,player:3};
@@ -523,6 +562,19 @@ const normBoosters=o=>{
   if(!o||typeof o!=='object'||Array.isArray(o))return Object.assign({},BOOSTER_DEFAULT);
   const r={};BOOSTER_IDS.forEach(k=>{const n=Math.floor(Number(o[k]));r[k]=isFinite(n)&&n>0?Math.min(n,9999):0});return r;
 };
+const normIds=a=>{a=jparse(a);return Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='string'||typeof x==='number').map(String))]:[]};
+const normRawList=a=>{a=jparse(a);return Array.isArray(a)?a:[]};
+const fmtDate=d=>{try{return d.toLocaleString('ru-RU',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return String(d)}};
+// входящее сообщение может быть строкой или объектом: терпимо читаем text/message/body, date/created_at, read/status
+const normInbox=raw=>(Array.isArray(raw)?raw:[]).map((it,i)=>{
+  const o=(it&&typeof it==='object')?it:{text:String(it==null?'':it)};
+  const text=String(o.text!=null?o.text:o.message!=null?o.message:o.body!=null?o.body:o.msg!=null?o.msg:o.content!=null?o.content:'');
+  const dv=o.date!=null?o.date:o.created_at!=null?o.created_at:o.createdAt!=null?o.createdAt:o.ts!=null?o.ts:o.time!=null?o.time:o.sent_at;
+  let date=null;
+  if(dv!=null&&dv!==''){const n=Number(dv);const d=(isFinite(n)&&String(dv).trim()!=='')?new Date(n<1e12?n*1000:n):new Date(dv);if(!isNaN(d.getTime()))date=d}
+  const read=o.read===true||o.is_read===true||o.status==='read'||(o.read_at!=null&&o.read_at!=='');
+  return{i,text,date,read:!!read,title:String(o.title||o.from||'')};
+}).filter(m=>m.text.trim()||m.title);
 const normTitles=a=>{a=jparse(a);return Array.isArray(a)?[...new Set(a.filter(id=>TITLES[id]))]:[]};
 const roleHTML=r=>`<span class="rolebadge r-${ROLES[r]?r:'player'}">${esc(ROLES[r]||ROLES.player)}</span>`;
 const canEditDesc=r=>r==='creator'||r==='player2';
@@ -786,9 +838,9 @@ const Api={
     const safe=nick.trim().toLowerCase().replace(/[^a-z0-9]/g,ch=>'_'+ch.codePointAt(0).toString(36).padStart(4,'0'));
     return safe+'@roundbattles.game';
   },
-  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked,club_id,club_desc,club_role,likes,liked_by,banner_id,custom_emoji,title_id,toys,has_event_pin,boosters,titles'},
+  cols(){return 'id,nickname,emoji,score,coins,showcase,is_verified,bio,is_blocked,club_id,club_desc,club_role,likes,liked_by,banner_id,custom_emoji,title_id,toys,has_event_pin,boosters,titles,friends,friend_requests,warnings,warning_text,incoming'},
   // публичные колонки (рейтинг, участники клуба): без монет и без личных бустеров/титулов
-  pubCols(){return this.cols().replace(',coins','').replace(',boosters','').replace(',titles','')},
+  pubCols(){return this.cols().replace(',coins','').replace(',boosters','').replace(',titles','').replace(',friends','').replace(',friend_requests','').replace(',warnings','').replace(',warning_text','').replace(',incoming','')},
   // kind: 'net' — нет связи (можно повторить позже), 'db' — база отклонила запрос (права, колонка, ограничение)
   err(e){
     const x=this._err(e);
@@ -883,9 +935,9 @@ const Api={
   // Свежая проверка блокировки (ошибка сети → не блокируем, чтобы не выкинуть игрока из-за плохой связи)
   async isBlocked(uid){
     try{
-      if(!this.online){const d=LocalDB.get();const u=Object.values(d.users).find(u=>u.profile.id===uid);return !!u&&u.profile.is_blocked===true}
-      const r=await Promise.race([this.sb.from('profiles').select('is_blocked').eq('id',uid).maybeSingle(),new Promise(res=>setTimeout(()=>res(null),2500))]);
-      return !!(r&&r.data&&r.data.is_blocked===true);
+      if(!this.online){const d=LocalDB.get();const u=Object.values(d.users).find(u=>u.profile.id===uid);return !!u&&(u.profile.is_blocked===true||(u.profile.warnings|0)>=3)}
+      const r=await Promise.race([this.sb.from('profiles').select('is_blocked,warnings').eq('id',uid).maybeSingle(),new Promise(res=>setTimeout(()=>res(null),2500))]);
+      return !!(r&&r.data&&(r.data.is_blocked===true||(r.data.warnings|0)>=3));
     }catch(e){return false}
   },
   async update(uid,patch){
@@ -943,8 +995,79 @@ const Api={
   // Поля, которые меняют другие игроки или админ (лайки, галочка, пин, блокировка)
   async myMeta(uid){
     if(!this.online){const d=LocalDB.get();const u=Object.values(d.users).find(u=>u.profile.id===uid);return u?u.profile:null}
-    const r=await this.sb.from('profiles').select('likes,is_verified,has_event_pin,is_blocked').eq('id',uid).maybeSingle();
+    const r=await this.sb.from('profiles').select('likes,is_verified,has_event_pin,is_blocked,friends,friend_requests,incoming,warnings,warning_text').eq('id',uid).maybeSingle();
     return r.error?null:r.data;
+  },
+  // ---------- Друзья и входящие ----------
+  async rpc(name,args){
+    const r=await this.sb.rpc(name,args||{});
+    if(!r.error)return r.data;
+    const m=String(r.error.message||'')+' '+String(r.error.details||'');
+    if(/could not find the function|schema cache/i.test(m)||r.error.code==='PGRST202'||r.error.code==='42883'){
+      const e=new Error('В базе нет функции '+name+': выполни SQL из файла supabase-setup.sql');e.kind='db';throw e;
+    }
+    const map={already_friends:'Вы уже друзья',cannot_friend_self:'Нельзя добавить самого себя',not_found:'Игрок не найден',no_request:'Этой заявки уже нет',not_authenticated:'Войди заново'};
+    for(const k in map)if(m.includes(k)){const e=new Error(map[k]);e.kind='db';throw e}
+    throw this.err(r.error);
+  },
+  localDB(){
+    const d=LocalDB.get();
+    const prof=id=>{const k=Object.keys(d.users).find(k=>d.users[k].profile.id===id);return k?d.users[k].profile:null};
+    const arr=(p,k)=>{p[k]=normIds(p[k]);return p[k]};
+    return{d,prof,arr,save:()=>LocalDB.set(d)};
+  },
+  // 'sent' — заявка отправлена, 'accepted' — была встречная заявка, и вы стали друзьями сразу
+  async friendRequest(target){
+    if(!this.online){
+      const {d,prof,arr,save}=this.localDB(),me=prof(Store.uid),t=prof(target);
+      if(!t){arr(me,'friends');if(!me.friends.includes(target))me.friends.push(target);save();return 'accepted'}   // демо-игрок принимает сразу
+      arr(t,'friend_requests');if(!t.friend_requests.includes(Store.uid))t.friend_requests.push(Store.uid);save();return 'sent';
+    }
+    const r=await this.rpc('send_friend_request',{target});
+    return r==='accepted'?'accepted':'sent';
+  },
+  async friendAccept(sender){
+    if(!this.online){
+      const {prof,arr,save}=this.localDB(),me=prof(Store.uid),s=prof(sender);
+      me.friend_requests=arr(me,'friend_requests').filter(x=>x!==sender);arr(me,'friends');if(!me.friends.includes(sender))me.friends.push(sender);
+      if(s){arr(s,'friends');if(!s.friends.includes(Store.uid))s.friends.push(Store.uid)}
+      save();return true;
+    }
+    await this.rpc('accept_friend',{sender});return true;
+  },
+  async friendDecline(sender){
+    if(!this.online){const {prof,arr,save}=this.localDB(),me=prof(Store.uid);me.friend_requests=arr(me,'friend_requests').filter(x=>x!==sender);save();return true}
+    await this.rpc('decline_friend',{sender});return true;
+  },
+  // Что у выбранного игрока: отправлял ли я ему заявку и друзья ли мы
+  async friendInfo(id){
+    const me=String(Store.uid);
+    if(!this.online){const {prof,arr}=this.localDB(),t=prof(id);return{sent:!!t&&arr(t,'friend_requests').includes(me),friend:!!t&&arr(t,'friends').includes(me)}}
+    const r=await this.sb.from('profiles').select('friends,friend_requests').eq('id',id).maybeSingle();
+    if(r.error)throw this.err(r.error);
+    return{sent:normIds(r.data&&r.data.friend_requests).includes(me),friend:normIds(r.data&&r.data.friends).includes(me)};
+  },
+  async profilesByIds(ids){
+    ids=(ids||[]).map(String).slice(0,100);if(!ids.length)return [];
+    if(!this.online){
+      const d=LocalDB.get(),rows=Object.values(d.users).map(u=>Object.assign({},u.profile)).filter(p=>ids.includes(String(p.id)));
+      DEMO_PLAYERS.forEach((x,i)=>{if(ids.includes('demo'+i))rows.push(Object.assign({id:'demo'+i,nickname:x[0],emoji:x[2],score:x[1],is_verified:i===0},DEMO_EXTRA[i]||{}))});
+      return rows;
+    }
+    const r=await this.sb.from('profiles').select(this.pubCols()).in('id',ids).not('is_blocked','is',true);
+    if(r.error)throw this.err(r.error);
+    return r.data||[];
+  },
+  // Отметить входящие прочитанными: idx — номер сообщения, null — все
+  async inboxRead(idx){
+    const mark=arr=>arr.map((it,i)=>{if(idx!=null&&i!==idx)return it;const o=(it&&typeof it==='object')?Object.assign({},it):{text:String(it)};o.read=true;return o});
+    if(!this.online){const {prof,save}=this.localDB(),me=prof(Store.uid);me.incoming=mark(normRawList(me.incoming));save();return}
+    try{await this.rpc('mark_incoming_read',{idx:idx==null?null:idx});return}
+    catch(e){if(!/нет функции/.test(e.message||''))throw e}
+    // функции нет — обновляем свою строку напрямую (сначала берём свежий список, чтобы не затереть новые сообщения)
+    const r=await this.sb.from('profiles').select('incoming').eq('id',Store.uid).maybeSingle();
+    if(r.error)throw this.err(r.error);
+    await this.update(Store.uid,{incoming:mark(normRawList(r.data&&r.data.incoming))});
   },
   // ---------- Клубы ----------
   async joinClub(name){
@@ -1046,7 +1169,9 @@ const Store={
       custom_emoji:profile.custom_emoji||'',club_id:profile.club_id||'',club_role:profile.club_id&&ROLES[profile.club_role]?profile.club_role:'',club_desc:profile.club_desc||'',likes:profile.likes|0,
       banner_id:profile.banner_id==='neon'?'neon':'default',title_id:TITLES[profile.title_id]?profile.title_id:'',
       toys:profile.toys|0,has_event_pin:profile.has_event_pin===true,
-      boosters:normBoosters(profile.boosters),titles:normTitles(profile.titles)
+      boosters:normBoosters(profile.boosters),titles:normTitles(profile.titles),
+      friends:normIds(profile.friends),friend_requests:normIds(profile.friend_requests),incoming:normRawList(profile.incoming),
+      warnings:profile.warnings|0,warning_text:String(profile.warning_text||'')
     };
     if(this.p.title_id&&!this.p.titles.includes(this.p.title_id))this.p.titles.push(this.p.title_id);   // надетый титул считается купленным
     let loc=null;try{loc=JSON.parse(localStorage.getItem(this.key()))}catch(e){}
@@ -1102,18 +1227,27 @@ const Store={
       title_id:p.title_id,banner_id:p.banner_id,is_verified:p.verified,has_event_pin:p.has_event_pin,bio:p.bio,showcase:this.showcase()};
   },
   // лайки, галочка, пин и блокировка меняются не нами — подтягиваем свежие значения (не чаще раза в 30 с)
+  isFriend(id){return !!this.p&&this.p.friends.includes(String(id))},
+  unread(){return this.p?normInbox(this.p.incoming).filter(m=>!m.read).length:0},
+  sentSet(){try{return new Set(JSON.parse(localStorage.getItem('rb.fsent.'+this.uid)||'[]'))}catch(e){return new Set()}},
+  markSent(id,on){const s=this.sentSet();if(on)s.add(String(id));else s.delete(String(id));try{localStorage.setItem('rb.fsent.'+this.uid,JSON.stringify([...s].slice(-200)))}catch(e){}},
   async refreshMeta(force){
     if(!this.uid||(!force&&Date.now()-(this.metaAt||0)<30000))return false;
     this.metaAt=Date.now();
     try{
       const uid=this.uid,m=await Api.myMeta(uid);if(!m||this.uid!==uid)return false;
-      if(m.is_blocked===true){Boot.blocked();return false}
-      const old=JSON.stringify([this.p.likes,this.p.verified,this.p.has_event_pin]);
+      if(m.is_blocked===true||(m.warnings|0)>=3){Boot.enforceBlock(uid,m.is_blocked===true);return false}    // 3 предупреждения = блокировка
+      const sig=()=>JSON.stringify([this.p.likes,this.p.verified,this.p.has_event_pin,this.p.friends,this.p.friend_requests,this.p.incoming,this.p.warnings,this.p.warning_text]);
+      const old=sig();
       this.p.likes=m.likes|0;this.p.verified=m.is_verified===true;this.p.has_event_pin=m.has_event_pin===true;
-      return old!==JSON.stringify([this.p.likes,this.p.verified,this.p.has_event_pin]);
+      this.p.friends=normIds(m.friends);this.p.friend_requests=normIds(m.friend_requests);this.p.incoming=normRawList(m.incoming);
+      this.p.warnings=m.warnings|0;this.p.warning_text=String(m.warning_text||'');
+      const ch=old!==sig();
+      if(ch)Boot.showWarning();
+      return ch;
     }catch(e){return false}
   },
-  clear(){Sync.flush();this.uid=null;this.p=null;this.prog=null},
+  clear(){Sync.flush();Presence.stop();this.uid=null;this.p=null;this.prog=null},
   saveLocal(){try{localStorage.setItem(this.key(),JSON.stringify(this.prog))}catch(e){}},
   showcase(){return{icons:this.prog.icons,pins:this.prog.pins}},
   patch(extra){Sync.queue(Object.assign({emoji:this.p.emoji,score:this.p.score,coins:this.p.coins,toys:this.p.toys},extra||{}))},
@@ -1323,6 +1457,14 @@ const Lobby={
     $('#lb-plate').innerHTML=`<span>${esc(p.nickname)}</span>${p.verified?Icons.verified:''}${p.has_event_pin?Icons.snow:''}${ic}`;
     $('#lb-bio').textContent=p.bio||'';
     PinUI.bind($('#lb-pinbtn'),$('#lb-pinwrap'),()=>$('#lb-hero'),'center');
+    this.paintBadges();
+    Store.refreshMeta().then(ch=>{if(ch&&Nav.cur==='lobby')this.paintBadges()});
+  },
+  paintBadges(){
+    const p=Store.p;if(!p)return;
+    const bd=n=>n>0?`<i class="bdg">${n>9?'9+':n}</i>`:'';
+    $('#lb-friends').innerHTML=Icons.friends+bd(p.friend_requests.length);
+    $('#lb-inbox').innerHTML=Icons.mail+bd(Store.unread());
   }
 };
 
@@ -1678,7 +1820,7 @@ const Leaders={
     const me=u.id===Store.uid;
     const v=me?Object.assign({},u,Store.row(),{liked_by:u.liked_by}):u;
     const val=tab==='toys'?`${Icons.toy}<span>${v.toys}</span>`:`${Icons.star}<span>${v.score}</span>`;
-    return `<div class="rk ${rank<=3?'r'+rank:''}">${rank||'–'}</div>${UI.eav(emo(v),40)}<div class="nm" style="display:block"><div style="display:flex;align-items:center;gap:2px">${nameHTML(v.nickname,v.is_verified,v.has_event_pin)}</div>${metaHTML(v)}</div><div class="sc">${val}</div>${this.likeBtn(v)}`;
+    return `<div class="rk ${rank<=3?'r'+rank:''}">${rank||'–'}</div>${UI.eav(emo(v),40)}<div class="nm" style="display:block"><div style="display:flex;align-items:center;gap:2px">${nameHTML(v.nickname,v.is_verified,v.has_event_pin,Store.isFriend(v.id))}</div>${metaHTML(v)}</div><div class="sc">${val}</div>${this.likeBtn(v)}`;
   },
   draw(){
     const t=this.tab,c=this.caches[t];if(!c||c.uid!==Store.uid)return;
@@ -1720,18 +1862,27 @@ const Leaders={
   },
   openProfile(u,rank){
     const me=u.id===Store.uid;
+    const fr={sent:!me&&Store.sentSet().has(String(u.id)),friend:false};
     const body=()=>{
       const v=me?Object.assign({},u,Store.row(),{liked_by:[]}):u;
       const sc=v.showcase||{};
       const icons=(sc.icons||[]).map(id=>id&&IconsLibrary.get(id)?`<div class="slot f ro">${IconsLibrary.get(id).svg}</div>`:'<div class="slot ro"></div>').join('');
       const pins=(sc.pins||[]).map(id=>id&&PinsLibrary.get(id)?`<div class="slot f ro">${PinsLibrary.get(id).render()}</div>`:'<div class="slot ro"></div>').join('');
       const can=this.canLike(v);
+      const frBtn=()=>{
+        if(me)return '';
+        if(Store.isFriend(u.id)||fr.friend)return `<button class="btn green" id="lp-fr" disabled>${Icons.friend}Вы друзья</button>`;
+        if(Store.p.friend_requests.includes(u.id))return `<button class="btn green" id="lp-fr">${Icons.friend}Принять заявку</button>`;
+        if(fr.sent)return `<button class="btn dark" id="lp-fr" disabled>Заявка отправлена</button>`;
+        return `<button class="btn purple" id="lp-fr">${Icons.friends}Добавить в друзья</button>`;
+      };
       return `${v.banner_id==='neon'?`<div class="mban">${neonSVG()}</div>`:''}<div style="display:flex;justify-content:center;position:relative">${UI.chip(emo(v),150,'float')}</div>
-      <div class="pf-name">${nameHTML(v.nickname,v.is_verified,v.has_event_pin)}</div>
+      <div class="pf-name">${nameHTML(v.nickname,v.is_verified,v.has_event_pin,Store.isFriend(v.id))}</div>
       ${metaHTML(v,'c')}
       <div class="bio" style="margin:0 auto 10px">${esc(cleanBio(v.bio))}</div>
       <div class="stats"><div class="chip">${Icons.cup}<span>${rank?'#'+rank:'–'}</span></div><div class="chip">${Icons.star}<span>${v.score}</span></div><div class="chip">${Icons.toy}<span>${v.toys}</span></div></div>
       ${me?'':`<button class="btn pink" id="lp-like" ${can?'':'disabled'}>${Icons.heart}${can?'Лайк':'Уже лайкнул'}</button>`}
+      ${frBtn()}
       <div class="sub">Витрина</div><div class="slots">${icons||''}</div><div class="slots">${pins||''}</div>
       <button class="btn green" id="lp-ok" style="margin-top:6px">Закрыть</button>`;
     };
@@ -1740,8 +1891,24 @@ const Leaders={
       m.el.querySelector('#lp-ok').onclick=m.close;
       const lb=m.el.querySelector('#lp-like');
       if(lb)lb.onclick=()=>Leaders.like(u,()=>{m.el.innerHTML=body();bind()});
+      const fb=m.el.querySelector('#lp-fr');
+      if(fb&&!fb.disabled)fb.onclick=async()=>{
+        fb.disabled=true;
+        try{
+          const incoming=Store.p.friend_requests.includes(u.id);let became=false;
+          if(incoming){await Api.friendAccept(u.id);became=true}
+          else{const r=await Api.friendRequest(u.id);if(r==='accepted')became=true;else{fr.sent=true;Store.markSent(u.id,true)}}
+          if(became){Store.p.friend_requests=Store.p.friend_requests.filter(x=>x!==u.id);if(!Store.p.friends.includes(u.id))Store.p.friends.push(u.id);Store.markSent(u.id,false);UI.toast('Теперь вы друзья!');if(Nav.cur==='leaders')Leaders.draw();Lobby.paintBadges()}
+          else UI.toast('Заявка отправлена');
+          m.el.innerHTML=body();bind();
+        }catch(e){fb.disabled=false;UI.toast(e.message||'Не удалось отправить заявку')}
+      };
     };
     bind();
+    if(!me)Api.friendInfo(u.id).then(i=>{
+      fr.sent=i.sent;fr.friend=i.friend;Store.markSent(u.id,i.sent);
+      if(document.body.contains(m.el)){m.el.innerHTML=body();bind()}
+    }).catch(()=>{});
   }
 };
 
@@ -2012,7 +2179,7 @@ const Clubs={
       const v=me?Object.assign({},u,Store.row(),{liked_by:u.liked_by}):u;
       const role=me?(Store.p.club_role||'player'):(ROLES[u.club_role]?u.club_role:'player');
       const d=document.createElement('div');d.className='lrow'+(me?' me':'');
-      d.innerHTML=`${UI.eav(emo(v),40)}<div class="nm blk"><div style="display:flex;align-items:center;gap:2px">${nameHTML(v.nickname,v.is_verified,v.has_event_pin)}</div><div class="meta">${roleHTML(role)}</div></div><div class="sc">${Icons.star}<span>${v.score}</span></div>`;
+      d.innerHTML=`${UI.eav(emo(v),40)}<div class="nm blk"><div style="display:flex;align-items:center;gap:2px">${nameHTML(v.nickname,v.is_verified,v.has_event_pin,Store.isFriend(v.id))}</div><div class="meta">${roleHTML(role)}</div></div><div class="sc">${Icons.star}<span>${v.score}</span></div>`;
       d.onclick=()=>Leaders.openProfile(u,null);
       box.appendChild(d);
     });
@@ -2098,7 +2265,129 @@ const EventsManager={
 /* ============================================================================
    Запуск
    ============================================================================ */
-const Views={splash:null,auth:AuthUI,lobby:Lobby,game:Game,shop:Shop,leaders:Leaders,profile:Profile,event:EventsManager,clubs:Clubs};
+/* ============================================================================
+   Онлайн-статус (Supabase Realtime Presence — отдельной колонки в базе не нужно)
+   ============================================================================ */
+const Presence={
+  ch:null,online:new Set(),onChange:null,
+  start(){
+    this.stop();
+    try{
+      if(!Api.online||!Api.sb||!Api.sb.channel||!Store.uid)return;
+      const ch=Api.sb.channel('rb-online',{config:{presence:{key:String(Store.uid)}}});
+      this.ch=ch;
+      ch.on('presence',{event:'sync'},()=>{
+        try{this.online=new Set(Object.keys(ch.presenceState()||{}));this.onChange&&this.onChange()}catch(e){}
+      });
+      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){try{await ch.track({at:Date.now()})}catch(e){}}});
+    }catch(e){this.ch=null}
+  },
+  stop(){
+    try{if(this.ch&&Api.sb&&Api.sb.removeChannel)Api.sb.removeChannel(this.ch)}catch(e){}
+    this.ch=null;this.online=new Set();
+  },
+  isOn(id){return String(id)===String(Store.uid)?true:this.online.has(String(id))}
+};
+Presence.onChange=()=>{if(Nav.cur==='friends')Friends.draw()};
+
+/* ============================================================================
+   Друзья: заявки и список (заявки меняются через SQL-функции — RLS не даёт править чужие строки)
+   ============================================================================ */
+const Friends={
+  rows:new Map(),seq:0,
+  async render(){
+    const box=$('#fr-box');box.innerHTML='<div class="sub">Загрузка…</div>';
+    const my=++this.seq;
+    await Store.refreshMeta(true);
+    const p=Store.p;if(!p)return;
+    const ids=[...new Set([...p.friend_requests,...p.friends])];
+    let rows=[];
+    try{rows=(await Api.profilesByIds(ids)).map(normRow)}catch(e){if(my===this.seq)box.innerHTML=`<div class="sub">${esc(e.message||'Не удалось загрузить')}</div>`;return}
+    if(my!==this.seq||Nav.cur!=='friends')return;
+    this.rows=new Map(rows.map(r=>[String(r.id),r]));
+    this.draw();
+  },
+  leave(){this.seq++},
+  rowHTML(u,extra){
+    return `${UI.eav(emo(u),40)}<div class="nm" style="display:block"><div style="display:flex;align-items:center;gap:2px">${nameHTML(u.nickname,u.is_verified,u.has_event_pin)}</div>${extra}</div>`;
+  },
+  draw(){
+    const box=$('#fr-box');if(!box||!Store.p||Nav.cur!=='friends')return;
+    const p=Store.p;box.innerHTML='';
+    const reqs=p.friend_requests.map(id=>this.rows.get(id)).filter(Boolean);
+    const fr=p.friends.map(id=>this.rows.get(id)).filter(Boolean).sort((a,b)=>(Presence.isOn(b.id)-Presence.isOn(a.id))||a.nickname.localeCompare(b.nickname));
+    if(reqs.length){
+      box.insertAdjacentHTML('beforeend',`<div class="shsec t">Заявки · ${reqs.length}</div>`);
+      reqs.forEach(u=>{
+        const d=document.createElement('div');d.className='lrow';d.style.cursor='default';
+        d.innerHTML=this.rowHTML(u,'<div class="cl-cnt">хочет дружить</div>')+`<div class="fbtns"><button class="btn mini green ac">Принять</button><button class="btn mini red dc">Отклонить</button></div>`;
+        d.querySelector('.nm').onclick=()=>Leaders.openProfile(u,null);
+        d.querySelector('.ac').onclick=e=>this.act(e.currentTarget,u,true);
+        d.querySelector('.dc').onclick=e=>this.act(e.currentTarget,u,false);
+        box.appendChild(d);
+      });
+    }
+    const on=fr.filter(u=>Presence.isOn(u.id)).length;
+    box.insertAdjacentHTML('beforeend',`<div class="shsec t">Друзья · ${fr.length}${fr.length?' (онлайн '+on+')':''}</div>`);
+    if(!fr.length)box.insertAdjacentHTML('beforeend','<div class="sub">Пока нет друзей. Открой профиль игрока в рейтинге и нажми «Добавить в друзья».</div>');
+    fr.forEach(u=>{
+      const o=Presence.isOn(u.id);
+      const d=document.createElement('div');d.className='lrow';
+      d.innerHTML=this.rowHTML(u,`<div class="fstat ${o?'on':''}"><i></i>${o?'онлайн':'оффлайн'}</div>`)+`<div class="sc">${Icons.star}<span>${u.score}</span></div>`;
+      d.onclick=()=>Leaders.openProfile(u,null);
+      box.appendChild(d);
+    });
+  },
+  async act(btn,u,accept){
+    btn.disabled=true;
+    try{
+      if(accept){await Api.friendAccept(u.id);if(!Store.p.friends.includes(u.id))Store.p.friends.push(u.id);UI.toast('Теперь вы друзья с '+u.nickname)}
+      else{await Api.friendDecline(u.id);UI.toast('Заявка отклонена')}
+      Store.p.friend_requests=Store.p.friend_requests.filter(x=>x!==u.id);
+      this.draw();
+    }catch(e){btn.disabled=false;UI.toast(e.message||'Не удалось')}
+  }
+};
+
+/* ============================================================================
+   Входящие сообщения от разработчика (колонка incoming)
+   ============================================================================ */
+const Inbox={
+  async render(){
+    this.draw();
+    const had=JSON.stringify(Store.p.incoming);
+    await Store.refreshMeta(true);
+    if(Nav.cur==='inbox'&&Store.p&&JSON.stringify(Store.p.incoming)!==had)this.draw();
+  },
+  draw(){
+    const box=$('#in-box');if(!box||!Store.p)return;
+    const list=normInbox(Store.p.incoming).sort((a,b)=>(b.date&&a.date?b.date-a.date:0)||b.i-a.i);
+    const unread=list.filter(m=>!m.read).length;
+    box.innerHTML='';
+    if(!list.length){box.innerHTML='<div class="sub">Сообщений пока нет</div>';return}
+    box.insertAdjacentHTML('beforeend',`<div class="inhead"><span class="st2">${unread?'Непрочитанных: '+unread:'Всё прочитано'}</span>${unread?'<button class="btn mini green" id="in-all" style="margin:0">Отметить все</button>':''}</div>`);
+    list.forEach(m=>{
+      const d=document.createElement('div');d.className='msg'+(m.read?'':' new');
+      d.innerHTML=`<div class="mh"><span>${Icons.mail}${esc(m.title||'От разработчика')}</span><span class="mst ${m.read?'':'new'}">${m.read?'Прочитано':'Новое'}</span></div>
+        <div class="mt">${esc(m.text)}</div>
+        <div class="md">${m.date?esc(fmtDate(m.date)):''}</div>
+        ${m.read?'':`<button class="btn mini green rd" style="margin:8px 0 0">Отметить прочитанным</button>`}`;
+      const b=d.querySelector('.rd');if(b)b.onclick=()=>this.mark(m.i,b);
+      box.appendChild(d);
+    });
+    const all=$('#in-all');if(all)all.onclick=()=>this.mark(null,all);
+  },
+  async mark(idx,btn){
+    btn.disabled=true;
+    try{
+      await Api.inboxRead(idx);
+      Store.p.incoming=Store.p.incoming.map((it,i)=>{if(idx!=null&&i!==idx)return it;const o=(it&&typeof it==='object')?Object.assign({},it):{text:String(it)};o.read=true;return o});
+      this.draw();
+    }catch(e){btn.disabled=false;UI.toast(e.message||'Не удалось отметить')}
+  }
+};
+
+const Views={splash:null,auth:AuthUI,lobby:Lobby,game:Game,shop:Shop,leaders:Leaders,profile:Profile,event:EventsManager,clubs:Clubs,friends:Friends,inbox:Inbox};
 /* ============================================================================
    Звук: фоновая музыка и эффекты, всё синтезируется через Web Audio API (без файлов)
    Две отдельные шины: музыка (musicBus) и эффекты (sfxBus) — эффекты накладываются поверх музыки
@@ -2257,11 +2546,34 @@ const Snd={
 const Boot={
   // Блокировка проверяется здесь: сюда попадают и автоматический вход (Api.restore), и обычный вход по паролю
   enter(profile){
-    if(profile&&profile.is_blocked===true){this.blocked();return}
+    // заблокирован вручную или набрал 3 предупреждения
+    if(profile&&(profile.is_blocked===true||(profile.warnings|0)>=3)){this.enforceBlock(profile.id,profile.is_blocked===true);return}
     Store.setUser(profile);Nav.show('lobby');
+    this.warnSig='';this.showWarning();
+    Presence.start();this.startTimers();
+  },
+  // 3 предупреждения → is_blocked=true (в базе это дублирует триггер из supabase-setup.sql)
+  enforceBlock(uid,already){
+    if(!already&&uid)Api.update(uid,{is_blocked:true}).catch(()=>{});
+    this.blocked();
+  },
+  showWarning(){
+    const p=Store.p;if(!p||!(p.warnings>0)||!p.warning_text.trim())return;
+    const sig=p.warnings+'|'+p.warning_text;
+    if(this.warnSig===sig)return;
+    this.warnSig=sig;
+    const m=UI.modal(`<h2>Предупреждение</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(p.warning_text)}</p>
+      <div class="sub">Предупреждение ${p.warnings} из 3. После третьего аккаунт будет заблокирован.</div>
+      <button class="btn yellow" id="wn-ok" style="margin-top:8px">Понятно</button>`,{sticky:true});
+    m.el.querySelector('#wn-ok').onclick=m.close;
+  },
+  startTimers(){
+    clearInterval(this.tm);
+    this.tm=setInterval(()=>{if(document.hidden||!Store.uid)return;Store.refreshMeta(true).then(ch=>{if(ch&&Nav.cur==='lobby')Lobby.paintBadges()})},60000);
   },
   blocked(){
     clearTimeout(Sync.timer);Sync.pending={};          // заблокированный игрок ничего не отправляет в базу
+    Presence.stop();clearInterval(this.tm);
     Store.uid=null;Store.p=null;Store.prog=null;
     Nav.show('blocked');
   },
@@ -2283,6 +2595,9 @@ async function init(){
   $('#lb-prof').onclick=$('#nv-prof').onclick=()=>Nav.show('profile');
   $('#nv-shop').onclick=()=>Nav.show('shop');$('#nv-lead').onclick=()=>{Leaders.tab='score';Nav.show('leaders')};$('#nv-event').onclick=()=>Nav.show('event');$('#nv-club').onclick=()=>Nav.show('clubs');$('#cl-back').onclick=()=>Nav.show('lobby');
   $('#lb-tree').onclick=()=>Nav.show('event');
+  set('#fr-back',Icons.back);set('#in-back',Icons.back);
+  $('#lb-friends').onclick=()=>Nav.show('friends');$('#lb-inbox').onclick=()=>Nav.show('inbox');
+  $('#fr-back').onclick=$('#in-back').onclick=()=>Nav.show('lobby');
   $$('#ld-tabs button').forEach(b=>b.onclick=()=>{Leaders.tab=b.dataset.t;Leaders.render()});
   $('#nv-play').onclick=()=>Game.start();
   $('#sh-back').onclick=$('#pf-back').onclick=$('#ev-back').onclick=$('#ld-back').onclick=()=>Nav.show('lobby');
